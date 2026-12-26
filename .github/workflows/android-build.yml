@@ -29,15 +29,22 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
-      - name: Install dependencies (Capacitor 6 + Native TTS)
-        run: npm install
+      - name: Fix files & ensure valid config
+        run: |
+          if [ ! -f "www/index.html" ] && [ -f "index.html" ]; then mkdir -p www && cp index.html www/index.html; fi
+          if [ ! -f "www/index.html" ]; then echo "ERROR: www/index.html tiada!"; ls -la; exit 1; fi
+          node -e "const fs=require('fs');let ok=false;try{JSON.parse(fs.readFileSync('package.json','utf8'));ok=true;}catch{}if(!ok)fs.writeFileSync('package.json',JSON.stringify({name:'nurlingo-3d',version:'1.0.0',private:true},null,2));"
+          node -e "const fs=require('fs');for(const f of ['capacitor.config.ts','capacitor.config.js']){if(fs.existsSync(f))fs.renameSync(f,f+'.bak');}let cfg=null;try{cfg=JSON.parse(fs.readFileSync('capacitor.config.json','utf8'));}catch{}if(!cfg||!cfg.appId||!cfg.appName||!cfg.webDir){cfg={appId:'com.nurlingo.flashcards',appName:'NurLingo 3D',webDir:'www',bundledWebRuntime:false,server:{androidScheme:'https'},android:{allowMixedContent:false,captureInput:true}};fs.writeFileSync('capacitor.config.json',JSON.stringify(cfg,null,2));}console.log('CONFIG OK:',JSON.stringify(cfg));"
+
+      - name: Install Capacitor 6 + Native TTS
+        run: |
+          npm install --no-audit --no-fund @capacitor/core@^6.2.0 @capacitor/android@^6.2.0 @capacitor-community/text-to-speech@5.1.0
+          npm install --no-audit --no-fund -D @capacitor/cli@^6.2.0
 
       - name: Add or sync Capacitor 6 Android platform
         run: |
-          if [ ! -d "android" ]; then
-            npx cap add android
-          fi
-          npx cap sync android
+          if [ ! -d "android" ]; then ./node_modules/.bin/cap add android; fi
+          ./node_modules/.bin/cap sync android
 
       - name: Ensure Gradle 8.7 (JDK 21) & Android SDK 34
         run: |
