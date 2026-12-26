@@ -1,0 +1,3279 @@
+```html
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#312e81">
+<meta name="description" content="Aplikasi Flashcard Dwi Bahasa Inggeris-Arab 3D Interaktif: 8 Unit (800 Kad Bergambar), Audio, Kuiz, Graf Donat & UDL.">
+<title>NurLingo 3D — Flashcard Inggeris ⇄ Arab (800 Kad)</title>
+<style>
+  :root {
+    --bg-1: #1e1b4b;
+    --bg-2: #312e81;
+    --bg-3: #0f766e;
+    --surface: rgba(255, 255, 255, 0.94);
+    --surface-glass: rgba(255, 255, 255, 0.14);
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-light: #f8fafc;
+    --border: rgba(255, 255, 255, 0.24);
+    --primary: #6366f1;
+    --primary-dark: #4338ca;
+    --secondary: #ec4899;
+    --accent: #f59e0b;
+    --success: #10b981;
+    --danger: #ef4444;
+    --info: #06b6d4;
+    --radius: 24px;
+    --shadow-lg: 0 22px 50px rgba(15, 23, 42, 0.35);
+    --shadow-md: 0 12px 26px rgba(15, 23, 42, 0.22);
+    --font-scale: 1;
+    --font-ui: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-ar: "Amiri", "Traditional Arabic", "Geeza Pro", "Noto Naskh Arabic", "Segoe UI", Tahoma, serif;
+  }
+
+  html.high-contrast {
+    --bg-1: #000000;
+    --bg-2: #0a0a0a;
+    --bg-3: #111827;
+    --surface: #ffffff;
+    --surface-glass: rgba(0, 0, 0, 0.85);
+    --border: #facc15;
+    --text: #000000;
+    --text-muted: #1e293b;
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+  }
+
+  html.reduced-motion *, html.reduced-motion *::before, html.reduced-motion *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: var(--font-ui);
+    font-size: calc(16px * var(--font-scale));
+    color: var(--text-light);
+    min-height: 100vh;
+    background: radial-gradient(circle at 12% 18%, #4f46e5 0%, transparent 45%),
+                radial-gradient(circle at 86% 20%, #db2777 0%, transparent 42%),
+                radial-gradient(circle at 70% 85%, #0d9488 0%, transparent 48%),
+                linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 55%, var(--bg-3) 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+    line-height: 1.5;
+  }
+
+  #bgCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 90;
+    pointer-events: none;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: -100px;
+    left: 16px;
+    background: var(--accent);
+    color: #0f172a;
+    font-weight: 800;
+    padding: 10px 16px;
+    border-radius: 12px;
+    z-index: 200;
+    text-decoration: none;
+  }
+  .skip-link:focus { top: 12px; }
+
+  :focus-visible {
+    outline: 3px solid #fde047;
+    outline-offset: 3px;
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 14px 16px 48px;
+  }
+
+  /* Header & Navigation */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--surface-glass);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 12px 16px;
+    box-shadow: var(--shadow-md);
+    margin-bottom: 18px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--text-light);
+    text-align: left;
+  }
+
+  .brand-logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    font-size: 1.5rem;
+    background: linear-gradient(135deg, #fbbf24, #ec4899, #6366f1);
+    box-shadow: 0 8px 20px rgba(236, 72, 153, 0.45);
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    font-size: 1.18rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .brand small {
+    display: block;
+    font-size: 0.78rem;
+    opacity: 0.88;
+    font-weight: 500;
+  }
+
+  .nav-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .nav-btn, .tool-btn {
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--text-light);
+    font-weight: 700;
+    font-size: 0.88rem;
+    padding: 9px 13px;
+    border-radius: 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    font-family: inherit;
+  }
+
+  .nav-btn:hover, .tool-btn:hover {
+    background: rgba(255, 255, 255, 0.24);
+    transform: translateY(-2px);
+  }
+
+  .nav-btn.active {
+    background: linear-gradient(135deg, #fbbf24, #f97316);
+    color: #0f172a;
+    border-color: transparent;
+    box-shadow: 0 8px 18px rgba(249, 115, 22, 0.4);
+  }
+
+  .top-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .xp-badge {
+    background: rgba(16, 185, 129, 0.22);
+    border: 1px solid rgba(52, 211, 153, 0.55);
+    color: #a7f3d0;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  /* Views */
+  .view { display: none; animation: fadeIn 0.35s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .glass-panel {
+    background: var(--surface-glass);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* Hero + 3D Orbit Menu */
+  .hero-header {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .hero-header h2 {
+    font-size: clamp(1.4rem, 3.2vw, 2.2rem);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    text-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  }
+  .hero-header p {
+    opacity: 0.9;
+    max-width: 720px;
+    margin: 6px auto 0;
+    font-size: 0.96rem;
+  }
+
+  .orbit-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 12px 0 4px;
+  }
+
+  .orbit-stage {
+    position: relative;
+    height: 360px;
+    perspective: 1200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    touch-action: pan-y;
+    cursor: grab;
+    margin: 6px 0 18px;
+  }
+  .orbit-stage:active { cursor: grabbing; }
+
+  .orbit-ring-glow {
+    position: absolute;
+    width: min(560px, 90vw);
+    height: 120px;
+    border-radius: 50%;
+    border: 2px dashed rgba(255, 255, 255, 0.28);
+    transform: rotateX(74deg);
+    pointer-events: none;
+    box-shadow: 0 0 60px rgba(99, 102, 241, 0.35), inset 0 0 40px rgba(236, 72, 153, 0.2);
+  }
+
+  .orbit-hub {
+    position: absolute;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fef08a, #f59e0b 45%, #ec4899 100%);
+    color: #0f172a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    text-align: center;
+    box-shadow: 0 0 45px rgba(251, 191, 36, 0.65), 0 0 90px rgba(236, 72, 153, 0.4);
+    z-index: 5;
+    pointer-events: none;
+    border: 3px solid rgba(255, 255, 255, 0.7);
+    animation: pulseHub 3.2s ease-in-out infinite;
+  }
+  .orbit-hub span { font-size: 1.45rem; line-height: 1; }
+  .orbit-hub small { font-size: 0.68rem; font-weight: 800; margin-top: 4px; }
+  @keyframes pulseHub {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.07); }
+  }
+
+  .orbit-rotator {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .orbit-item {
+    position: absolute;
+    width: 158px;
+    min-height: 176px;
+    border-radius: 22px;
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    padding: 14px 12px;
+    color: #ffffff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 6px;
+    box-shadow: 0 18px 34px rgba(15, 23, 42, 0.42);
+    backface-visibility: visible;
+    user-select: none;
+    font-family: inherit;
+    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  .orbit-item:hover {
+    border-color: #fde047;
+    box-shadow: 0 22px 44px rgba(253, 224, 71, 0.42);
+  }
+  .orbit-item .oi-icon {
+    font-size: 2.3rem;
+    filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.25));
+  }
+  .orbit-item .oi-unit {
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: rgba(0, 0, 0, 0.28);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .orbit-item .oi-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  .orbit-item .oi-meta {
+    font-size: 0.74rem;
+    opacity: 0.92;
+  }
+
+  /* Accessible UDL Unit Grid */
+  .unit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+
+  .unit-card {
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 20px;
+    padding: 16px;
+    color: #fff;
+    cursor: pointer;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .unit-card:hover { transform: translateY(-5px) scale(1.01); box-shadow: 0 18px 32px rgba(0, 0, 0, 0.35); }
+  .unit-card-top { display: flex; align-items: center; justify-content: space-between; }
+  .unit-card-icon { font-size: 2rem; }
+  .unit-badge {
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: rgba(0, 0, 0, 0.28);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .unit-card h3 { font-size: 1rem; font-weight: 800; line-height: 1.25; }
+  .unit-card p { font-size: 0.8rem; opacity: 0.92; }
+  .mini-bar {
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    margin-top: 2px;
+  }
+  .mini-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: #fef08a;
+    transition: width 0.5s ease;
+  }
+
+  .home-overview {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 16px;
+    margin-top: 18px;
+  }
+
+  /* Study View: 3D Carousel & Flip Flashcards */
+  .study-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .study-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .select-pill, .search-input {
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    background: rgba(15, 23, 42, 0.45);
+    color: #fff;
+    padding: 9px 13px;
+    border-radius: 14px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    font-family: inherit;
+  }
+  .search-input::placeholder { color: rgba(255, 255, 255, 0.65); }
+  .select-pill option { background: #1e1b4b; color: #fff; }
+
+  .carousel-viewport {
+    position: relative;
+    height: 455px;
+    perspective: 1400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    touch-action: pan-y;
+    margin: 6px 0 12px;
+  }
+
+  .carousel-slot {
+    position: absolute;
+    width: min(440px, 86vw);
+    height: 410px;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    transform-style: preserve-3d;
+    will-change: transform, opacity;
+  }
+
+  .carousel-slot.center {
+    z-index: 10;
+    opacity: 1;
+    transform: translateX(0) translateZ(0) rotateY(0deg) scale(1);
+  }
+  .carousel-slot.left {
+    z-index: 5;
+    opacity: 0.52;
+    transform: translateX(-68%) translateZ(-180px) rotateY(30deg) scale(0.82);
+    cursor: pointer;
+  }
+  .carousel-slot.right {
+    z-index: 5;
+    opacity: 0.52;
+    transform: translateX(68%) translateZ(-180px) rotateY(-30deg) scale(0.82);
+    cursor: pointer;
+  }
+  .carousel-slot.far {
+    z-index: 1;
+    opacity: 0;
+    transform: translateZ(-360px) scale(0.6);
+    pointer-events: none;
+  }
+
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.7s cubic-bezier(0.34, 1.35, 0.5, 1);
+    cursor: pointer;
+  }
+  .flashcard-inner.flipped {
+    transform: rotateY(180deg);
+  }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 28px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.36);
+    border: 3px solid rgba(255, 255, 255, 0.75);
+    overflow: hidden;
+  }
+
+  .card-front {
+    background: linear-gradient(155deg, #ffffff 0%, #eef2ff 55%, #e0f2fe 100%);
+    color: var(--text);
+  }
+
+  .card-back {
+    transform: rotateY(180deg);
+    background: linear-gradient(155deg, #fffbeb 0%, #fce7f3 55%, #ede9fe 100%);
+    color: var(--text);
+  }
+
+  .card-top-bar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.76rem;
+    font-weight: 800;
+  }
+
+  .chip {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.74rem;
+    background: #e0e7ff;
+    color: #3730a3;
+  }
+  .chip.ar { background: #fce7f3; color: #9d174d; }
+  .chip.num { background: #0f172a; color: #fff; }
+  .chip.mastered { background: #d1fae5; color: #065f46; }
+  .chip.review { background: #fef3c7; color: #92400e; }
+
+  .pic-frame {
+    width: 118px;
+    height: 118px;
+    border-radius: 30px;
+    display: grid;
+    place-items: center;
+    font-size: 4.1rem;
+    background: radial-gradient(circle at 30% 25%, #ffffff, #dbeafe 85%);
+    box-shadow: 0 12px 24px rgba(99, 102, 241, 0.2), inset 0 2px 6px rgba(255, 255, 255, 0.9);
+    border: 2px solid rgba(99, 102, 241, 0.22);
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+  }
+  .flashcard-inner:hover .pic-frame { transform: scale(1.06) rotate(-2deg); }
+
+  .card-back .pic-frame {
+    width: 82px;
+    height: 82px;
+    font-size: 2.8rem;
+    border-radius: 22px;
+    background: radial-gradient(circle at 30% 25%, #ffffff, #fbcfe8 90%);
+    border-color: rgba(236, 72, 153, 0.25);
+  }
+
+  .card-en-text {
+    font-size: clamp(1.22rem, 2.8vw, 1.75rem);
+    font-weight: 900;
+    color: #1e1b4b;
+    line-height: 1.25;
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+
+  .card-ar-text {
+    font-family: var(--font-ar);
+    direction: rtl;
+    unicode-bidi: isolate;
+    font-size: clamp(1.55rem, 3.6vw, 2.25rem);
+    font-weight: 700;
+    color: #831843;
+    line-height: 1.55;
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+
+  .card-sub {
+    font-size: 0.88rem;
+    color: #475569;
+    font-weight: 600;
+  }
+
+  .card-helper-ms {
+    font-size: 0.82rem;
+    background: rgba(99, 102, 241, 0.1);
+    color: #312e81;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+
+  .audio-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 10px 15px;
+    font-weight: 800;
+    font-size: 0.86rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    font-family: inherit;
+    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+  }
+  .btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
+  .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18); }
+
+  .btn-en { background: linear-gradient(135deg, #4f46e5, #06b6d4); color: #fff; }
+  .btn-ar { background: linear-gradient(135deg, #db2777, #f59e0b); color: #fff; }
+  .btn-both { background: linear-gradient(135deg, #0f172a, #4338ca); color: #fff; }
+  .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+  .btn-warn { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; }
+  .btn-danger { background: linear-gradient(135deg, #ef4444, #be123c); color: #fff; }
+  .btn-light { background: #ffffff; color: #0f172a; }
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: none;
+  }
+
+  .carousel-nav-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0 12px;
+  }
+
+  .scrubber-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 680px;
+    margin: 0 auto 14px;
+    background: rgba(0, 0, 0, 0.22);
+    padding: 8px 14px;
+    border-radius: 999px;
+  }
+  .scrubber-wrap input[type="range"] { flex: 1; accent-color: #fbbf24; cursor: pointer; }
+
+  .action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .kbd-hint {
+    text-align: center;
+    font-size: 0.78rem;
+    opacity: 0.8;
+    margin-top: 12px;
+  }
+
+  /* Quiz View */
+  .quiz-setup-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin: 14px 0 18px;
+  }
+  .field label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.82rem;
+    margin-bottom: 6px;
+    opacity: 0.92;
+  }
+  .field select { width: 100%; }
+
+  .quiz-stage {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+  .quiz-hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .quiz-card {
+    background: linear-gradient(155deg, #ffffff, #f0f9ff);
+    color: var(--text);
+    border-radius: 28px;
+    padding: 24px 20px;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+    border: 3px solid rgba(255, 255, 255, 0.8);
+  }
+  .quiz-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .quiz-opt {
+    border: 2px solid #cbd5e1;
+    background: #fff;
+    color: #0f172a;
+    border-radius: 18px;
+    padding: 15px 12px;
+    font-weight: 800;
+    font-size: 0.98rem;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #cbd5e1;
+    transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease;
+    font-family: inherit;
+    min-height: 68px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .quiz-opt:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: #6366f1;
+    background: #eef2ff;
+  }
+  .quiz-opt.correct {
+    background: #d1fae5;
+    border-color: #10b981;
+    color: #065f46;
+    box-shadow: 0 5px 0 #059669;
+  }
+  .quiz-opt.wrong {
+    background: #fee2e2;
+    border-color: #ef4444;
+    color: #991b1b;
+    box-shadow: 0 5px 0 #b91c1c;
+  }
+  .quiz-opt .ar-opt {
+    font-family: var(--font-ar);
+    direction: rtl;
+    font-size: 1.38rem;
+    line-height: 1.4;
+  }
+
+  .quiz-feedback {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    font-weight: 800;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: #d1fae5; color: #065f46; }
+  .quiz-feedback.bad { background: #fee2e2; color: #991b1b; }
+
+  .wrong-list {
+    margin-top: 18px;
+    display: grid;
+    gap: 10px;
+    text-align: left;
+  }
+  .wrong-item {
+    background: rgba(255, 255, 255, 0.94);
+    color: #0f172a;
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Donut Charts */
+  .donut-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .donut-canvas-box {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+  .donut-center-label {
+    position: absolute;
+    text-align: center;
+    pointer-events: none;
+  }
+  .donut-center-label strong {
+    display: block;
+    font-size: 1.65rem;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+  .donut-center-label span {
+    font-size: 0.74rem;
+    opacity: 0.85;
+    font-weight: 700;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 14px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .legend i {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 4px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  .stats-top-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .unit-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+  }
+  .unit-stat-card {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 18px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .unit-stat-card:hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.2); }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(8px);
+    z-index: 120;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    width: min(560px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 26px;
+    padding: 22px;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .modal-head h3 { font-size: 1.2rem; font-weight: 900; }
+  .setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .dl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(90px);
+    background: #0f172a;
+    color: #fff;
+    padding: 11px 18px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    z-index: 150;
+    opacity: 0;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    pointer-events: none;
+    max-width: 92vw;
+    text-align: center;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 22px;
+    width: 100%;
+  }
+
+  #printArea { display: none; }
+
+  @media (max-width: 900px) {
+    .home-overview { grid-template-columns: 1fr; }
+    .orbit-stage { height: 320px; }
+    .orbit-item { width: 132px; min-height: 152px; padding: 10px 8px; }
+    .carousel-slot.left { transform: translateX(-58%) translateZ(-180px) rotateY(28deg) scale(0.76); opacity: 0.35; }
+    .carousel-slot.right { transform: translateX(58%) translateZ(-180px) rotateY(-28deg) scale(0.76); opacity: 0.35; }
+  }
+
+  @media (max-width: 600px) {
+    .quiz-options { grid-template-columns: 1fr; }
+    .carousel-viewport { height: 430px; }
+    .carousel-slot { height: 398px; }
+    .carousel-slot.left, .carousel-slot.right { opacity: 0.18; }
+    .topbar { justify-content: center; }
+    .pic-frame { width: 96px; height: 96px; font-size: 3.4rem; }
+  }
+
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .app-shell, #bgCanvas, #confettiCanvas, .modal-backdrop, .toast { display: none !important; }
+    #printArea { display: block !important; padding: 12px; }
+    .print-title { font-size: 18pt; font-weight: bold; margin-bottom: 12px; text-align: center; }
+    .print-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .print-card {
+      border: 2px solid #334155;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .print-card .p-icon { font-size: 28pt; }
+    .print-card .p-en { font-size: 11pt; font-weight: bold; margin: 4px 0; }
+    .print-card .p-ar { font-family: var(--font-ar); direction: rtl; font-size: 15pt; margin: 4px 0; }
+    .print-card .p-sub { font-size: 8.5pt; color: #475569; }
+  }
+</style>
+</head>
+<body>
+<a href="#mainContent" class="skip-link">Langkau ke kandungan utama</a>
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+<canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+<div class="app-shell">
+  <header class="topbar" role="banner">
+    <button class="brand" id="goHomeBrand" aria-label="Kembali ke Menu Utama">
+      <div class="brand-logo" aria-hidden="true">🌍</div>
+      <div>
+        <h1>NurLingo 3D</h1>
+        <small>Inggeris ⇄ Arab • 8 Unit • 800 Flashcard Bergambar</small>
+      </div>
+    </button>
+
+    <nav class="nav-pills" aria-label="Navigasi utama">
+      <button class="nav-btn active" data-view="orbit" aria-current="page">🪐 Orbit 3D</button>
+      <button class="nav-btn" data-view="study">🃏 Flashcard</button>
+      <button class="nav-btn" data-view="quiz">🎯 Kuiz</button>
+      <button class="nav-btn" data-view="stats">🍩 Skor</button>
+    </nav>
+
+    <div class="top-actions">
+      <span class="xp-badge" id="xpBadge" aria-live="polite">⚡ 0 XP • 🔥 0</span>
+      <button class="tool-btn" id="openUdlBtn" aria-label="Tetapan UDL dan Audio">♿ UDL</button>
+      <button class="tool-btn" id="openDlBtn" aria-label="Muat turun fail dan data">⬇️ Muat Turun</button>
+    </div>
+  </header>
+
+  <main id="mainContent">
+    <!-- VIEW 1: ORBIT 3D MENU -->
+    <section id="view-orbit" class="view active" aria-label="Menu Orbit 3D">
+      <div class="glass-panel">
+        <div class="hero-header">
+          <h2>Terokai 800 Flashcard Bergambar Inggeris ⇄ Arab</h2>
+          <p>Seret atau klik <strong>Menu Orbit 3D</strong> di bawah untuk memilih mana-mana Unit (1–8), lengkap dengan kad depan-belakang, audio dwi bahasa, carousel 3D, kuiz interaktif dan graf donat!</p>
+        </div>
+
+        <div class="orbit-controls">
+          <button class="btn btn-light" id="orbitPrevBtn" aria-label="Putar orbit ke kiri">⬅️ Kiri</button>
+          <button class="btn btn-warn" id="orbitToggleBtn" aria-label="Henti atau sambung putaran orbit">⏸️ Henti Putar</button>
+          <button class="btn btn-light" id="orbitNextBtn" aria-label="Putar orbit ke kanan">Kanan ➡️</button>
+          <button class="btn btn-en" id="orbitOpenActiveBtn">🚀 Buka Unit Pilihan</button>
+        </div>
+
+        <div class="orbit-stage" id="orbitStage" aria-label="Menu putaran 3D lapan unit pembelajaran">
+          <div class="orbit-ring-glow" aria-hidden="true"></div>
+          <div class="orbit-hub" aria-hidden="true">
+            <span>EN⇄AR</span>
+            <small>800 KAD</small>
+          </div>
+          <div class="orbit-rotator" id="orbitRotator"></div>
+        </div>
+
+        <div class="home-overview">
+          <div>
+            <h3 style="font-size:1.05rem;font-weight:900;margin-bottom:4px;">📚 Senarai Pantas Semua Unit (UDL Grid)</h3>
+            <p style="font-size:0.84rem;opacity:0.88;">Pilihan alternatif mudah capai untuk semua peranti dan pembaca skrin.</p>
+            <div class="unit-grid" id="unitGrid"></div>
+          </div>
+          <div class="glass-panel" style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;">
+            <h3 style="font-size:1.05rem;font-weight:900;">🍩 Kemajuan Keseluruhan (800 Kad)</h3>
+            <div class="donut-wrap">
+              <div class="donut-canvas-box">
+                <canvas id="homeDonut" width="210" height="210" aria-label="Graf donat penguasaan keseluruhan"></canvas>
+                <div class="donut-center-label">
+                  <strong id="homeDonutPct">0%</strong>
+                  <span>Dikuasai</span>
+                </div>
+              </div>
+              <div class="legend" id="homeDonutLegend"></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">
+              <button class="btn btn-ar" id="quickQuizAllBtn">🎯 Kuiz Campuran</button>
+              <button class="btn btn-ghost" id="quickResumeBtn">▶️ Sambung Belajar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: 3D CAROUSEL FLASHCARD STUDY -->
+    <section id="view-study" class="view" aria-label="Ruang Flashcard Carousel 3D">
+      <div class="glass-panel">
+        <div class="study-toolbar">
+          <div class="study-group">
+            <label for="unitSelect" style="font-weight:800;font-size:0.85rem;">Unit:</label>
+            <select id="unitSelect" class="select-pill" aria-label="Pilih unit pembelajaran"></select>
+            <select id="filterSelect" class="select-pill" aria-label="Tapis status kad">
+              <option value="all">Semua Kad</option>
+              <option value="unseen">Belum Belajar</option>
+              <option value="review">Perlu Ulangkaji ⭐</option>
+              <option value="mastered">Dikuasai ✅</option>
+            </select>
+          </div>
+          <div class="study-group">
+            <input type="search" id="searchInput" class="search-input" placeholder="🔍 Cari EN / AR / Melayu..." aria-label="Cari kad">
+            <button class="tool-btn" id="shuffleBtn" title="Susun rawak kad">🔀 Rawak</button>
+            <button class="tool-btn" id="flipCardBtn" title="Pusing kad depan/belakang">🔄 Pusing Kad</button>
+          </div>
+        </div>
+
+        <div style="text-align:center;margin-bottom:4px;">
+          <strong id="studyUnitTitle" style="font-size:1.15rem;">Unit 1</strong>
+          <div id="studyUnitDesc" style="font-size:0.84rem;opacity:0.88;"></div>
+        </div>
+
+        <div class="carousel-viewport" id="carouselViewport" aria-label="Carousel kad imbas 3D"></div>
+
+        <div class="carousel-nav-row">
+          <button class="btn btn-light" id="prevCardBtn" aria-label="Kad sebelum">⬅️ Sebelum</button>
+          <span id="cardCounter" style="font-weight:900;min-width:96px;text-align:center;">1 / 100</span>
+          <button class="btn btn-light" id="nextCardBtn" aria-label="Kad seterusnya">Seterusnya ➡️</button>
+        </div>
+
+        <div class="scrubber-wrap">
+          <span style="font-size:0.78rem;font-weight:800;">1</span>
+          <input type="range" id="cardSlider" min="1" max="100" value="1" aria-label="Lompat ke nombor kad">
+          <span id="sliderMax" style="font-size:0.78rem;font-weight:800;">100</span>
+        </div>
+
+        <div class="action-bar">
+          <button class="btn btn-warn" id="markReviewBtn">⭐ Perlu Ulangkaji</button>
+          <button class="btn btn-success" id="markMasteredBtn">✅ Sudah Kuasai (+10 XP)</button>
+          <button class="btn btn-both" id="autoPlayUnitBtn">🎧 Main Audio EN→AR</button>
+          <button class="btn btn-ar" id="startUnitQuizBtn">🎯 Kuiz Unit Ini</button>
+        </div>
+
+        <p class="kbd-hint">⌨️ Pintasan: <strong>← / →</strong> Tukar Kad • <strong>Space / Enter</strong> Pusing Kad • <strong>E</strong> Audio EN • <strong>A</strong> Audio AR • Boleh juga <strong>leret (swipe)</strong> di telefon!</p>
+      </div>
+    </section>
+
+    <!-- VIEW 3: INTERACTIVE QUIZ -->
+    <section id="view-quiz" class="view" aria-label="Kuiz Interaktif">
+      <div class="glass-panel">
+        <div id="quizSetup">
+          <h2 style="font-size:1.45rem;font-weight:900;text-align:center;">🎯 Kuiz Interaktif Dwi Bahasa & Bergambar</h2>
+          <p style="text-align:center;opacity:0.9;font-size:0.92rem;margin-top:4px;">Uji kefahaman Bahasa Inggeris, Bahasa Arab & gambar dari mana-mana unit. Markah dipaparkan dalam <strong>Graf Donat</strong> interaktif!</p>
+          <div class="quiz-setup-grid">
+            <div class="field">
+              <label for="quizUnitSelect">Pilih Unit Kuiz</label>
+              <select id="quizUnitSelect" class="select-pill"></select>
+            </div>
+            <div class="field">
+              <label for="quizModeSelect">Mod Soalan</label>
+              <select id="quizModeSelect" class="select-pill">
+                <option value="en-ar">Inggeris + Gambar → Pilih Arab</option>
+                <option value="ar-en">Arab + Gambar → Pilih Inggeris</option>
+                <option value="pic-both">Teka Gambar → Pilih EN / AR</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="quizCountSelect">Bilangan Soalan</label>
+              <select id="quizCountSelect" class="select-pill">
+                <option value="5">5 Soalan (Pantas)</option>
+                <option value="10" selected>10 Soalan (Standard)</option>
+                <option value="20">20 Soalan (Mantap)</option>
+                <option value="50">50 Soalan (Cabaran)</option>
+                <option value="100">100 Soalan (Penuh)</option>
+              </select>
+            </div>
+          </div>
+          <div style="text-align:center;">
+            <button class="btn btn-ar" id="startQuizBtn" style="font-size:1.05rem;padding:13px 28px;">🚀 Mula Kuiz Sekarang</button>
+          </div>
+        </div>
+
+        <div id="quizActive" class="quiz-stage" style="display:none;">
+          <div class="quiz-hud">
+            <span class="chip num" id="quizProgressLabel">Soalan 1 / 10</span>
+            <span class="chip mastered" id="quizScoreLabel">✅ 0 Betul</span>
+            <span class="chip review" id="quizStreakLabel">🔥 Streak: 0</span>
+            <button class="btn btn-ghost" id="quitQuizBtn">✖ Tamat</button>
+          </div>
+
+          <div class="mini-bar" style="margin-bottom:14px;height:12px;">
+            <div class="mini-bar-fill" id="quizProgressBar" style="width:0%;background:linear-gradient(90deg,#fbbf24,#ec4899);"></div>
+          </div>
+
+          <div class="quiz-card">
+            <div id="quizPromptTag" class="chip" style="margin-bottom:10px;display:inline-block;">Pilih maksud Bahasa Arab</div>
+            <div class="pic-frame" id="quizPic" style="margin:8px auto;">🍎</div>
+            <div id="quizPromptText" class="card-en-text" style="margin:10px 0;">Apple</div>
+            <div id="quizPromptSub" class="card-sub" style="margin-bottom:10px;"></div>
+            <button class="btn btn-en" id="quizAudioBtn" type="button">🔊 Dengar Sebutan</button>
+
+            <div class="quiz-options" id="quizOptions"></div>
+            <div class="quiz-feedback" id="quizFeedback" role="status" aria-live="polite"></div>
+
+            <div style="margin-top:14px;">
+              <button class="btn btn-both" id="quizNextBtn" style="display:none;">Soalan Seterusnya ➡️</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="quizResult" class="quiz-stage" style="display:none;text-align:center;">
+          <h2 style="font-size:1.6rem;font-weight:900;">🏆 Keputusan Kuiz Anda!</h2>
+          <p id="quizResultMsg" style="opacity:0.92;margin:6px 0 16px;font-size:1rem;"></p>
+          <div class="donut-wrap" style="margin-bottom:16px;">
+            <div class="donut-canvas-box">
+              <canvas id="quizDonut" width="240" height="240" aria-label="Graf donat keputusan kuiz"></canvas>
+              <div class="donut-center-label">
+                <strong id="quizDonutPct">0%</strong>
+                <span id="quizDonutSub">0 / 10 Betul</span>
+              </div>
+            </div>
+            <div class="legend" id="quizDonutLegend"></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:16px;">
+            <button class="btn btn-ar" id="retryQuizBtn">🔁 Ulang Kuiz</button>
+            <button class="btn btn-en" id="newQuizBtn">⚙️ Tukar Tetapan</button>
+            <button class="btn btn-success" id="goStatsBtn">📊 Lihat Statistik</button>
+          </div>
+          <div id="wrongReviewBox" class="wrong-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: STATS & DONUT CHARTS -->
+    <section id="view-stats" class="view" aria-label="Statistik dan Graf Donat">
+      <div class="glass-panel">
+        <h2 style="font-size:1.45rem;font-weight:900;text-align:center;margin-bottom:14px;">🍩 Papan Pemuka Markah & Penguasaan</h2>
+        <div class="stats-top-grid">
+          <div class="glass-panel" style="text-align:center;">
+            <h3 style="margin-bottom:10px;font-weight:800;">Status 800 Flashcard</h3>
+            <div class="donut-wrap">
+              <div class="donut-canvas-box">
+                <canvas id="statsMasteryDonut" width="220" height="220"></canvas>
+                <div class="donut-center-label">
+                  <strong id="statsMasteryPct">0%</strong>
+                  <span>Dikuasai</span>
+                </div>
+              </div>
+              <div class="legend" id="statsMasteryLegend"></div>
+            </div>
+          </div>
+
+          <div class="glass-panel" style="text-align:center;">
+            <h3 style="margin-bottom:10px;font-weight:800;">Prestasi Kuiz Keseluruhan</h3>
+            <div class="donut-wrap">
+              <div class="donut-canvas-box">
+                <canvas id="statsQuizDonut" width="220" height="220"></canvas>
+                <div class="donut-center-label">
+                  <strong id="statsQuizPct">0%</strong>
+                  <span id="statsQuizSub">Belum ada kuiz</span>
+                </div>
+              </div>
+              <div class="legend" id="statsQuizLegend"></div>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="font-weight:900;margin-bottom:10px;">📈 Pecahan Mengikut Unit (Klik untuk Belajar)</h3>
+        <div class="unit-stats-grid" id="unitStatsGrid"></div>
+
+        <div style="text-align:center;margin-top:20px;">
+          <button class="btn btn-danger" id="resetProgressBtn">🗑️ Set Semula Kemajuan</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- UDL & AUDIO MODAL -->
+<div class="modal-backdrop" id="udlModal" role="dialog" aria-modal="true" aria-labelledby="udlModalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="udlModalTitle">♿ Tetapan UDL & Audio</h3>
+      <button class="btn btn-light" data-close="udlModal" aria-label="Tutup">✖</button>
+    </div>
+
+    <div class="setting-row">
+      <div><strong>Saiz Tulisan (A− / A / A+)</strong><br><small style="color:#475569;">Mudah dibaca untuk semua pelajar</small></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-light" id="fontDownBtn">A−</button>
+        <button class="btn btn-light" id="fontResetBtn">A</button>
+        <button class="btn btn-light" id="fontUpBtn">A+</button>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div><strong>Mod Kontras Tinggi</strong><br><small style="color:#475569;">Tingkatkan kejelasan teks & sempadan</small></div>
+      <input type="checkbox" id="toggleContrast" style="width:22px;height:22px;cursor:pointer;">
+    </div>
+
+    <div class="setting-row">
+      <div><strong>Kurangkan Animasi</strong><br><small style="color:#475569;">Mesra sensitiviti pergerakan</small></div>
+      <input type="checkbox" id="toggleMotion" style="width:22px;height:22px;cursor:pointer;">
+    </div>
+
+    <div class="setting-row">
+      <div><strong>Papar Transliterasi (Rumi)</strong><br><small style="color:#475569;">Bantu sebutan perkataan Arab</small></div>
+      <input type="checkbox" id="toggleTranslit" checked style="width:22px;height:22px;cursor:pointer;">
+    </div>
+
+    <div class="setting-row">
+      <div><strong>Papar Panduan Bahasa Melayu</strong><br><small style="color:#475569;">Sokongan dwi bahasa UDL</small></div>
+      <input type="checkbox" id="toggleMalay" checked style="width:22px;height:22px;cursor:pointer;">
+    </div>
+
+    <div class="setting-row">
+      <div><strong>Kesan Bunyi Interaktif</strong><br><small style="color:#475569;">Bunyi pusing kad, betul & salah</small></div>
+      <input type="checkbox" id="toggleSfx" checked style="width:22px;height:22px;cursor:pointer;">
+    </div>
+
+    <div class="setting-row">
+      <div><strong>Kelajuan Audio (<span id="rateValue">0.9x</span>)</strong><br><small style="color:#475569;">Perlahankan untuk dengar huruf jelas</small></div>
+      <input type="range" id="rateSlider" min="0.55" max="1.25" step="0.05" value="0.9" style="width:140px;accent-color:#4f46e5;">
+    </div>
+
+    <div style="margin-top:14px;background:#f1f5f9;padding:12px;border-radius:14px;font-size:0.84rem;">
+      <strong>🎙️ Status Suara Pelayar:</strong>
+      <div id="voiceStatus" style="margin-top:4px;color:#334155;">Menyemak suara tersedia...</div>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+        <button class="btn btn-en" id="testEnVoiceBtn">🔊 Uji EN</button>
+        <button class="btn btn-ar" id="testArVoiceBtn">🔊 Uji AR</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DOWNLOAD MODAL -->
+<div class="modal-backdrop" id="dlModal" role="dialog" aria-modal="true" aria-labelledby="dlModalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="dlModalTitle">⬇️ Muat Turun & Cetak</h3>
+      <button class="btn btn-light" data-close="dlModal" aria-label="Tutup">✖</button>
+    </div>
+    <p style="font-size:0.88rem;color:#475569;">Simpan aplikasi ini untuk kegunaan luar talian (offline), muat naik ke GitHub Pages, atau eksport kesemua 800 kad imbas.</p>
+    <div class="dl-grid">
+      <button class="btn btn-en" id="dlHtmlBtn">📄 Muat Turun index.html</button>
+      <button class="btn btn-success" id="dlCsvBtn">📊 Eksport 800 Kad (CSV)</button>
+      <button class="btn btn-ar" id="dlJsonBtn">🧾 Eksport 800 Kad (JSON)</button>
+      <button class="btn btn-warn" id="dlReportBtn">🍩 Laporan Skor (JSON)</button>
+      <button class="btn btn-both" id="printUnitBtn" style="grid-column:1 / -1;">🖨️ Cetak Lembaran Flashcard Unit Semasa (PDF)</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="printArea"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ===========================================================
+     1. UNIT METADATA & 800 BILINGUAL CARDS GENERATOR (EN ⇄ AR)
+     =========================================================== */
+  const UNITS_META = [
+    { id: 1, short: 'Gambar Asas', title: 'Unit 1: 100 Gambar Asas', desc: 'Kosakata harian bergambar (Depan EN • Belakang AR)', icon: '🖼️', grad: 'linear-gradient(135deg,#ec4899,#f43f5e)' },
+    { id: 2, short: 'Perkataan Asas', title: 'Unit 2: 100 Perkataan Asas', desc: 'Warna, nombor, kata kerja, sifat & tempat bergambar', icon: '🔤', grad: 'linear-gradient(135deg,#6366f1,#3b82f6)' },
+    { id: 3, short: 'Tubuh Badan', title: 'Unit 3: 100 Perbualan Tubuh Badan', desc: 'Ayat perbualan anggota badan bergambar EN ⇄ AR', icon: '🧍', grad: 'linear-gradient(135deg,#06b6d4,#0d9488)' },
+    { id: 4, short: 'Keluarga', title: 'Unit 4: 100 Perbualan Keluarga', desc: 'Dialog mesra bersama ahli keluarga EN ⇄ AR', icon: '👨‍👩‍👧‍👦', grad: 'linear-gradient(135deg,#f59e0b,#ea580c)' },
+    { id: 5, short: 'Kawan', title: 'Unit 5: 100 Perbualan Bersama Kawan', desc: 'Ayat pergaulan & aktiviti bersama rakan EN ⇄ AR', icon: '🤝', grad: 'linear-gradient(135deg,#10b981,#059669)' },
+    { id: 6, short: 'Pets / Haiwan', title: 'Unit 6: 100 Perbualan Pets & Haiwan', desc: 'Perbualan penjagaan haiwan peliharaan EN ⇄ AR', icon: '🐾', grad: 'linear-gradient(135deg,#8b5cf6,#a855f7)' },
+    { id: 7, short: 'Latihan Gambar', title: 'Unit 7: 100 Latihan Asas Bergambar', desc: 'Latihan cam gambar, ejaan & sebutan EN ⇄ AR', icon: '🎯', grad: 'linear-gradient(135deg,#0ea5e9,#2563eb)' },
+    { id: 8, short: 'Latihan Dwi', title: 'Unit 8: 100 Latihan Dwi Bahasa', desc: 'Latihan terjemahan, lawan kata & ayat lengkap', icon: '📝', grad: 'linear-gradient(135deg,#d946ef,#9333ea)' }
+  ];
+
+  // UNIT 1: 100 Basic Picture Items [en, ar, icon, rom, ms]
+  const U1_RAW = [
+    ['Apple','تُفَّاحَة','🍎','tuffāḥah','Epal'],
+    ['Banana','مَوْزَة','🍌','mawzah','Pisang'],
+    ['Orange','بُرْتُقَالَة','🍊','burtuqālah','Oren'],
+    ['Grapes','عِنَب','🍇','ʿinab','Anggur'],
+    ['Watermelon','بِطِّيخ','🍉','biṭṭīkh','Tembikai'],
+    ['Strawberry','فَرَاوِلَة','🍓','farāwilah','Strawberi'],
+    ['Mango','مَانْجُو','🥭','mānjū','Mangga'],
+    ['Pineapple','أَنَانَاس','🍍','anānās','Nanas'],
+    ['Lemon','لَيْمُون','🍋','laymūn','Lemon'],
+    ['Cherry','كَرَز','🍒','karaz','Ceri'],
+    ['Bread','خُبْز','🍞','khubz','Roti'],
+    ['Rice','أُرْز','🍚','urz','Nasi'],
+    ['Egg','بَيْضَة','🥚','bayḍah','Telur'],
+    ['Milk','حَلِيب','🥛','ḥalīb','Susu'],
+    ['Water','مَاء','💧','māʾ','Air'],
+    ['Honey','عَسَل','🍯','ʿasal','Madu'],
+    ['Cheese','جُبْن','🧀','jubn','Keju'],
+    ['Soup','حَسَاء','🍲','ḥasāʾ','Sup'],
+    ['Juice','عَصِير','🧃','ʿaṣīr','Jus'],
+    ['Cake','كَعْكَة','🎂','kaʿkah','Kek'],
+    ['Cat','قِطَّة','🐱','qiṭṭah','Kucing'],
+    ['Dog','كَلْب','🐶','kalb','Anjing'],
+    ['Bird','طَائِر','🐦','ṭāʾir','Burung'],
+    ['Fish','سَمَكَة','🐟','samakah','Ikan'],
+    ['Lion','أَسَد','🦁','asad','Singa'],
+    ['Elephant','فِيل','🐘','fīl','Gajah'],
+    ['Rabbit','أَرْنَب','🐇','arnab','Arnab'],
+    ['Horse','حِصَان','🐴','ḥiṣān','Kuda'],
+    ['Cow','بَقَرَة','🐄','baqarah','Lembu'],
+    ['Butterfly','فَرَاشَة','🦋','farāshah','Rama-rama'],
+    ['Sun','شَمْس','☀️','shams','Matahari'],
+    ['Moon','قَمَر','🌙','qamar','Bulan'],
+    ['Star','نَجْمَة','⭐','najmah','Bintang'],
+    ['Tree','شَجَرَة','🌳','shajarah','Pokok'],
+    ['Flower','زَهْرَة','🌸','zahrah','Bunga'],
+    ['Mountain','جَبَل','⛰️','jabal','Gunung'],
+    ['River','نَهْر','🏞️','nahr','Sungai'],
+    ['Sea','بَحْر','🌊','baḥr','Laut'],
+    ['Leaf','وَرَقَة','🍃','waraqah','Daun'],
+    ['Fire','نَار','🔥','nār','Api'],
+    ['Car','سَيَّارَة','🚗','sayyārah','Kereta'],
+    ['Bus','حَافِلَة','🚌','ḥāfilah','Bas'],
+    ['Train','قِطَار','🚆','qiṭār','Kereta api'],
+    ['Airplane','طَائِرَة','✈️','ṭāʾirah','Kapal terbang'],
+    ['Ship','سَفِينَة','🚢','safīnah','Kapal'],
+    ['Bicycle','دَرَّاجَة','🚲','darrājah','Basikal'],
+    ['Rocket','صَارُوخ','🚀','ṣārūkh','Roket'],
+    ['Taxi','سَيَّارَةُ أُجْرَة','🚕','sayyārat ujrah','Teksi'],
+    ['Truck','شَاحِنَة','🚚','shāḥinah','Lori'],
+    ['Helicopter','مِرْوَحِيَّة','🚁','mirwaḥiyyah','Helikopter'],
+    ['House','بَيْت','🏠','bayt','Rumah'],
+    ['Door','بَاب','🚪','bāb','Pintu'],
+    ['Window','نَافِذَة','🪟','nāfidhah','Tingkap'],
+    ['Bed','سَرِير','🛏️','sarīr','Katil'],
+    ['Chair','كُرْسِيّ','🪑','kursiyy','Kerusi'],
+    ['Table','طَاوِلَة','🍽️','ṭāwilah','Meja'],
+    ['Lamp','مِصْبَاح','💡','miṣbāḥ','Lampu'],
+    ['Clock','سَاعَة','🕰️','sāʿah','Jam'],
+    ['Key','مِفْتَاح','🔑','miftāḥ','Kunci'],
+    ['Mirror','مِرْآة','🪞','mirʾāh','Cermin'],
+    ['Book','كِتَاب','📘','kitāb','Buku'],
+    ['Pen','قَلَم','🖊️','qalam','Pen'],
+    ['Pencil','قَلَمُ رَصَاص','✏️','qalam raṣāṣ','Pensel'],
+    ['Bag','حَقِيبَة','🎒','ḥaqībah','Beg'],
+    ['Notebook','دَفْتَر','📓','daftar','Buku nota'],
+    ['Ruler','مِسْطَرَة','📏','misṭarah','Pembaris'],
+    ['Scissors','مِقَصّ','✂️','miqaṣṣ','Gunting'],
+    ['Globe','كُرَةٌ أَرْضِيَّة','🌐','kurah arḍiyyah','Glob'],
+    ['Bell','جَرَس','🔔','jaras','Loceng'],
+    ['Eraser','مِمْحَاة','🧽','mimḥāh','Pemadam'],
+    ['Shirt','قَمِيص','👕','qamīṣ','Baju'],
+    ['Dress','فُسْتَان','👗','fustān','Gaun'],
+    ['Shoes','حِذَاء','👟','ḥidhāʾ','Kasut'],
+    ['Hat','قُبَّعَة','🧢','qubbaʿah','Topi'],
+    ['Socks','جَوَارِب','🧦','jawārib','Stoking'],
+    ['Coat','مِعْطَف','🧥','miʿṭaf','Kot'],
+    ['Glasses','نَظَّارَة','👓','naẓẓārah','Cermin mata'],
+    ['Watch','سَاعَةُ يَد','⌚','sāʿat yad','Jam tangan'],
+    ['Umbrella','مِظَلَّة','☂️','miẓallah','Payung'],
+    ['Scarf','وِشَاح','🧣','wishāḥ','Selendang'],
+    ['Rain','مَطَر','🌧️','maṭar','Hujan'],
+    ['Cloud','سَحَابَة','☁️','saḥābah','Awan'],
+    ['Snow','ثَلْج','❄️','thalj','Salji'],
+    ['Wind','رِيح','💨','rīḥ','Angin'],
+    ['Rainbow','قَوْسُ قُزَح','🌈','qaws quzaḥ','Pelangi'],
+    ['Lightning','بَرْق','⚡','barq','Kilat'],
+    ['Island','جَزِيرَة','🏝️','jazīrah','Pulau'],
+    ['Desert','صَحْرَاء','🏜️','ṣaḥrāʾ','Padang pasir'],
+    ['Tent','خَيْمَة','⛺','khaymah','Khemah'],
+    ['Volcano','بُرْكَان','🌋','burkān','Gunung berapi'],
+    ['Phone','هَاتِف','📱','hātif','Telefon'],
+    ['Camera','كَامِيرَا','📷','kāmīrā','Kamera'],
+    ['Ball','كُرَة','⚽','kurah','Bola'],
+    ['Gift','هَدِيَّة','🎁','hadiyyah','Hadiah'],
+    ['Cup','كُوب','☕','kūb','Cawan'],
+    ['Spoon','مِلْعَقَة','🥄','milʿaqah','Sudu'],
+    ['Plate','صَحْن','🍽️','ṣaḥn','Pinggan'],
+    ['Toothbrush','فُرْشَاة','🪥','furshāh','Berus gigi'],
+    ['Balloon','بَالُون','🎈','bālūn','Belon'],
+    ['Crown','تَاج','👑','tāj','Mahkota']
+  ];
+
+  // UNIT 2: 100 Basic Words [en, ar, icon, rom, ms]
+  const U2_RAW = [
+    ['Red','أَحْمَر','🔴','aḥmar','Merah'],
+    ['Blue','أَزْرَق','🔵','azraq','Biru'],
+    ['Green','أَخْضَر','🟢','akhḍar','Hijau'],
+    ['Yellow','أَصْفَر','🟡','aṣfar','Kuning'],
+    ['Black','أَسْوَد','⚫','aswad','Hitam'],
+    ['White','أَبْيَض','⚪','abyaḍ','Putih'],
+    ['Pink','وَرْدِيّ','🩷','wardiyy','Merah jambu'],
+    ['Purple','بَنَفْسَجِيّ','🟣','banafsajiyy','Ungu'],
+    ['Brown','بُنِّيّ','🟤','bunniyy','Perang'],
+    ['Orange (color)','بُرْتُقَالِيّ','🟠','burtuqāliyy','Jingga'],
+    ['One','وَاحِد','1️⃣','wāḥid','Satu'],
+    ['Two','اِثْنَان','2️⃣','ithnān','Dua'],
+    ['Three','ثَلَاثَة','3️⃣','thalāthah','Tiga'],
+    ['Four','أَرْبَعَة','4️⃣','arbaʿah','Empat'],
+    ['Five','خَمْسَة','5️⃣','khamsah','Lima'],
+    ['Six','سِتَّة','6️⃣','sittah','Enam'],
+    ['Seven','سَبْعَة','7️⃣','sabʿah','Tujuh'],
+    ['Eight','ثَمَانِيَة','8️⃣','thamāniyah','Lapan'],
+    ['Nine','تِسْعَة','9️⃣','tisʿah','Sembilan'],
+    ['Ten','عَشَرَة','🔟','ʿasharah','Sepuluh'],
+    ['Big','كَبِير','🐘','kabīr','Besar'],
+    ['Small','صَغِير','🐜','ṣaghīr','Kecil'],
+    ['Tall','طَوِيل','🦒','ṭawīl','Tinggi'],
+    ['Short','قَصِير','📏','qaṣīr','Pendek'],
+    ['Fast','سَرِيع','🐆','sarīʿ','Laju'],
+    ['Slow','بَطِيء','🐢','baṭīʾ','Perlahan'],
+    ['Hot','حَارّ','🔥','ḥārr','Panas'],
+    ['Cold','بَارِد','🧊','bārid','Sejuk'],
+    ['New','جَدِيد','✨','jadīd','Baharu'],
+    ['Old','قَدِيم','🏺','qadīm','Lama'],
+    ['Happy','سَعِيد','😄','saʿīd','Gembira'],
+    ['Sad','حَزِين','😢','ḥazīn','Sedih'],
+    ['Angry','غَاضِب','😠','ghāḍib','Marah'],
+    ['Tired','تَعِب','😴','taʿib','Penat'],
+    ['Hungry','جَائِع','😋','jāʾiʿ','Lapar'],
+    ['Thirsty','عَطْشَان','🥤','ʿaṭshān','Dahaga'],
+    ['Scared','خَائِف','😨','khāʾif','Takut'],
+    ['Calm','هَادِئ','😌','hādiʾ','Tenang'],
+    ['Proud','فَخُور','🏅','fakhūr','Bangga'],
+    ['Kind','لَطِيف','💖','laṭīf','Baik hati'],
+    ['Eat','يَأْكُل','🍽️','yaʾkul','Makan'],
+    ['Drink','يَشْرَب','🥤','yashrab','Minum'],
+    ['Sleep','يَنَام','😴','yanām','Tidur'],
+    ['Run','يَجْرِي','🏃','yajrī','Berlari'],
+    ['Walk','يَمْشِي','🚶','yamshī','Berjalan'],
+    ['Read','يَقْرَأ','📖','yaqraʾ','Membaca'],
+    ['Write','يَكْتُب','✍️','yaktub','Menulis'],
+    ['Play','يَلْعَب','🎮','yalʿab','Bermain'],
+    ['Sing','يُغَنِّي','🎤','yughannī','Menyanyi'],
+    ['Laugh','يَضْحَك','😂','yaḍḥak','Ketawa'],
+    ['Open','يَفْتَح','📂','yaftaḥ','Buka'],
+    ['Close','يُغْلِق','🔒','yughliq','Tutup'],
+    ['Sit','يَجْلِس','🪑','yajlis','Duduk'],
+    ['Stand','يَقِف','🧍','yaqif','Berdiri'],
+    ['Jump','يَقْفِز','🦘','yaqfiz','Melompat'],
+    ['Swim','يَسْبَح','🏊','yasbaḥ','Berenang'],
+    ['Cook','يَطْبُخ','👨‍🍳','yaṭbukh','Memasak'],
+    ['Wash','يَغْسِل','🧼','yaghsil','Membasuh'],
+    ['Help','يُسَاعِد','🤝','yusāʿid','Membantu'],
+    ['Smile','يَبْتَسِم','😊','yabtasim','Senyum'],
+    ['Up','فَوْق','⬆️','fawq','Atas'],
+    ['Down','تَحْت','⬇️','taḥt','Bawah'],
+    ['Left','يَسَار','⬅️','yasār','Kiri'],
+    ['Right','يَمِين','➡️','yamīn','Kanan'],
+    ['Inside','دَاخِل','📥','dākhil','Dalam'],
+    ['Outside','خَارِج','📤','khārij','Luar'],
+    ['Near','قَرِيب','📍','qarīb','Dekat'],
+    ['Far','بَعِيد','🔭','baʿīd','Jauh'],
+    ['Front','أَمَام','⏩','amām','Hadapan'],
+    ['Back','خَلْف','⏪','khalf','Belakang'],
+    ['Today','الْيَوْم','📅','al-yawm','Hari ini'],
+    ['Tomorrow','غَدًا','🌅','ghadan','Esok'],
+    ['Yesterday','أَمْسِ','⏮️','amsi','Semalam'],
+    ['Morning','صَبَاح','🌞','ṣabāḥ','Pagi'],
+    ['Night','لَيْل','🌃','layl','Malam'],
+    ['Now','الْآن','⏱️','al-ān','Sekarang'],
+    ['Week','أُسْبُوع','🗓️','usbūʿ','Minggu'],
+    ['Month','شَهْر','📆','shahr','Bulan'],
+    ['Year','سَنَة','🎉','sanah','Tahun'],
+    ['Time','وَقْت','⏰','waqt','Masa'],
+    ['School','مَدْرَسَة','🏫','madrasah','Sekolah'],
+    ['Mosque','مَسْجِد','🕌','masjid','Masjid'],
+    ['Hospital','مُسْتَشْفَى','🏥','mustashfā','Hospital'],
+    ['Park','حَدِيقَة','🏞️','ḥadīqah','Taman'],
+    ['Market','سُوق','🛒','sūq','Pasar'],
+    ['Library','مَكْتَبَة','📚','maktabah','Perpustakaan'],
+    ['Airport','مَطَار','🛫','maṭār','Lapangan terbang'],
+    ['Bridge','جِسْر','🌉','jisr','Jambatan'],
+    ['City','مَدِينَة','🏙️','madīnah','Bandar'],
+    ['Street','شَارِع','🛣️','shāriʿ','Jalan'],
+    ['Hello','مَرْحَبًا','👋','marḥaban','Helo'],
+    ['Goodbye','مَعَ السَّلَامَة','🙋','maʿa as-salāmah','Selamat tinggal'],
+    ['Please','مِنْ فَضْلِك','🙏','min faḍlik','Tolong / Sila'],
+    ['Thank you','شُكْرًا','🌟','shukran','Terima kasih'],
+    ['Sorry','آسِف','🙇','āsif','Maaf'],
+    ['Yes','نَعَم','✅','naʿam','Ya'],
+    ['No','لَا','❌','lā','Tidak'],
+    ['Friend','صَدِيق','🧑‍🤝‍🧑','ṣadīq','Kawan'],
+    ['Peace','سَلَام','🕊️','salām','Kedamaian'],
+    ['Love','حُبّ','❤️','ḥubb','Kasih sayang']
+  ];
+
+  // Arabic helper: prefix لِـ properly to definite nouns (ال... -> لِل...)
+  function toLi(def) {
+    if (def.startsWith('الْ')) return 'لِلْ' + def.slice(3);
+    if (def.startsWith('ال')) return 'لِل' + def.slice(2);
+    return 'لِ' + def;
+  }
+
+  function buildAllCards() {
+    const cards = [];
+
+    // Unit 1: 100 Basic Picture Flashcards
+    U1_RAW.forEach((it, i) => {
+      cards.push({
+        id: `1-${i + 1}`, unit: 1, num: i + 1,
+        en: it[0], ar: it[1], icon: it[2], rom: it[3], ms: it[4],
+        tag: 'Gambar Asas'
+      });
+    });
+
+    // Unit 2: 100 Basic Word Flashcards
+    U2_RAW.forEach((it, i) => {
+      cards.push({
+        id: `2-${i + 1}`, unit: 2, num: i + 1,
+        en: it[0], ar: it[1], icon: it[2], rom: it[3], ms: it[4],
+        tag: 'Perkataan Asas'
+      });
+    });
+
+    // Unit 3: 100 Body Parts Conversations (10 parts × 10 natural frames)
+    const bodyParts = [
+      ['head','🧑','الرَّأْس','رَأْسِي','رَأْسَكَ','m','kepala','ar-raʾs'],
+      ['face','😊','الْوَجْه','وَجْهِي','وَجْهَكَ','m','muka','al-wajh'],
+      ['nose','👃','الْأَنْف','أَنْفِي','أَنْفَكَ','m','hidung','al-anf'],
+      ['mouth','👄','الْفَم','فَمِي','فَمَكَ','m','mulut','al-fam'],
+      ['neck','🧣','الْعُنُق','عُنُقِي','عُنُقَكَ','m','leher','al-ʿunuq'],
+      ['back','🧍','الظَّهْر','ظَهْرِي','ظَهْرَكَ','m','belakang','aẓ-ẓahr'],
+      ['cheek','☺️','الْخَدّ','خَدِّي','خَدَّكَ','m','pipi','al-khadd'],
+      ['chin','🧔','الذَّقْن','ذَقْنِي','ذَقْنَكَ','m','dagu','adh-dhaqn'],
+      ['hand','✋','الْيَد','يَدِي','يَدَكَ','f','tangan','al-yad'],
+      ['knee','🦵','الرُّكْبَة','رُكْبَتِي','رُكْبَتَكَ','f','lutut','ar-rukbah']
+    ];
+    const bodyFrames = [
+      (p) => [`This is my ${p[0]}.`, `${p[5]==='m'?'هَذَا':'هَذِهِ'} ${p[3]}.`, `Ini ${p[6]} saya.`],
+      (p) => [`Point to your ${p[0]}.`, `أَشِرْ إِلَى ${p[4]}.`, `Tunjuk pada ${p[6]} kamu.`],
+      (p) => [`Touch your ${p[0]} gently.`, `اِلْمِسْ ${p[4]} بِلُطْفٍ.`, `Sentuh ${p[6]} kamu dengan lembut.`],
+      (p) => [`Wash your ${p[0]} with clean water.`, `اِغْسِلْ ${p[4]} بِمَاءٍ نَظِيفٍ.`, `Basuh ${p[6]} kamu dengan air bersih.`],
+      (p) => [`Look at my ${p[0]}!`, `اُنْظُرْ إِلَى ${p[3]}!`, `Lihat ${p[6]} saya!`],
+      (p) => [`My ${p[0]} is clean.`, `${p[3]} ${p[5]==='m'?'نَظِيفٌ':'نَظِيفَةٌ'}.`, `${p[6][0].toUpperCase()+p[6].slice(1)} saya bersih.`],
+      (p) => [`Where is your ${p[0]}?`, `أَيْنَ ${p[4]}؟`, `Di manakah ${p[6]} kamu?`],
+      (p) => [`Is my ${p[0]} okay?`, `هَلْ ${p[3]} بِخَيْرٍ؟`, `Adakah ${p[6]} saya baik-baik?`],
+      (p) => [`Protect your ${p[0]} every day.`, `حَافِظْ عَلَى ${p[4]} كُلَّ يَوْمٍ.`, `Jaga ${p[6]} kamu setiap hari.`],
+      (p) => [`Can you draw a ${p[0]}?`, `هَلْ تَسْتَطِيعُ رَسْمَ ${p[2]}؟`, `Boleh kamu lukis ${p[6]}?`]
+    ];
+    let n3 = 1;
+    bodyParts.forEach((p) => {
+      bodyFrames.forEach((fn) => {
+        const [en, ar, ms] = fn(p);
+        cards.push({
+          id: `3-${n3}`, unit: 3, num: n3++,
+          en, ar, icon: p[1], rom: `Kata kunci: ${p[7]}`, ms,
+          tag: 'Perbualan Tubuh'
+        });
+      });
+    });
+
+    // Unit 4: 100 Family Conversations (10 members × 10 gendered frames)
+    const family = [
+      ['father','👨','الْأَب','أَبِي','m','bapa','abī'],
+      ['mother','👩','الْأُمّ','أُمِّي','f','ibu','ummī'],
+      ['brother','👦','الْأَخ','أَخِي','m','abang/adik lelaki','akhī'],
+      ['sister','👧','الْأُخْت','أُخْتِي','f','kakak/adik perempuan','ukhtī'],
+      ['grandfather','👴','الْجَدّ','جَدِّي','m','datuk','jaddī'],
+      ['grandmother','👵','الْجَدَّة','جَدَّتِي','f','nenek','jaddatī'],
+      ['uncle','🧔','الْعَمّ','عَمِّي','m','bapa saudara','ʿammī'],
+      ['aunt','🧕','الْعَمَّة','عَمَّتِي','f','ibu saudara','ʿammatī'],
+      ['son','🧒','الِابْن','ابْنِي','m','anak lelaki','ibnī'],
+      ['daughter','👧','الِابْنَة','ابْنَتِي','f','anak perempuan','ibnatī']
+    ];
+    const famFrames = [
+      (f) => [`This is my ${f[0]}.`, `${f[4]==='m'?'هَذَا':'هَذِهِ'} ${f[3]}.`, `Ini ${f[5]} saya.`],
+      (f) => [`I love my ${f[0]} very much.`, `أُحِبُّ ${f[3]} كَثِيرًا.`, `Saya sangat sayang ${f[5]} saya.`],
+      (f) => [`Where is my ${f[0]}?`, `أَيْنَ ${f[3]}؟`, `Di manakah ${f[5]} saya?`],
+      (f) => [`Good morning, my ${f[0]}!`, `صَبَاحُ الْخَيْرِ يَا ${f[3]}!`, `Selamat pagi, ${f[5]} saya!`],
+      (f) => [`Thank you, my ${f[0]}!`, `شُكْرًا ${f[4]==='m'?'لَكَ':'لَكِ'} يَا ${f[3]}!`, `Terima kasih, ${f[5]} saya!`],
+      (f) => [`My ${f[0]} is at home now.`, `${f[3]} فِي الْمَنْزِلِ الْآنَ.`, `${f[5]} saya di rumah sekarang.`],
+      (f) => [`My ${f[0]} is very kind.`, `${f[3]} ${f[4]==='m'?'لَطِيفٌ جِدًّا':'لَطِيفَةٌ جِدًّا'}.`, `${f[5]} saya sangat baik hati.`],
+      (f) => [`Let us visit my ${f[0]} today.`, `لِنَزُرْ ${f[3]} الْيَوْمَ.`, `Mari kita lawat ${f[5]} saya hari ini.`],
+      (f) => [`Please say hello to my ${f[0]}.`, `سَلِّمْ عَلَى ${f[3]} مِنْ فَضْلِكَ.`, `Kirim salam kepada ${f[5]} saya.`],
+      (f) => [`I miss my ${f[0]}!`, `أَشْتَاقُ إِلَى ${f[3]}!`, `Saya rindu ${f[5]} saya!`]
+    ];
+    let n4 = 1;
+    family.forEach((f) => {
+      famFrames.forEach((fn) => {
+        const [en, ar, ms] = fn(f);
+        cards.push({
+          id: `4-${n4}`, unit: 4, num: n4++,
+          en, ar, icon: f[1], rom: `Kata kunci: ${f[6]}`, ms,
+          tag: 'Perbualan Keluarga'
+        });
+      });
+    });
+
+    // Unit 5: 100 Conversations with Friends (10 activities × 10 natural frames)
+    const friendActs = [
+      ['football','⚽','كُرَةَ الْقَدَم','كُرَةِ الْقَدَم','كُرَةُ الْقَدَم','bola sepak','kurat al-qadam'],
+      ['drawing','🎨','الرَّسْم','الرَّسْم','الرَّسْم','melukis','ar-rasm'],
+      ['reading','📚','الْقِرَاءَة','الْقِرَاءَة','الْقِرَاءَة','membaca','al-qirāʾah'],
+      ['swimming','🏊','السِّبَاحَة','السِّبَاحَة','السِّبَاحَة','berenang','as-sibāḥah'],
+      ['running','🏃','الْجَرْي','الْجَرْي','الْجَرْي','berlari','al-jary'],
+      ['chess','♟️','الشِّطْرَنْج','الشِّطْرَنْج','الشِّطْرَنْج','catur','ash-shiṭranj'],
+      ['cycling','🚴','رُكُوبَ الدَّرَّاجَة','رُكُوبِ الدَّرَّاجَة','رُكُوبُ الدَّرَّاجَة','berbasikal','rukūb ad-darrājah'],
+      ['studying','📖','الدِّرَاسَة','الدِّرَاسَة','الدِّرَاسَة','belajar','ad-dirāsah'],
+      ['cooking','🍳','الطَّبْخ','الطَّبْخ','الطَّبْخ','memasak','aṭ-ṭabkh'],
+      ['singing','🎵','الْغِنَاء','الْغِنَاء','الْغِنَاء','menyanyi','al-ghināʾ']
+    ];
+    const friendFrames = [
+      (a) => [`Do you like ${a[0]}?`, `هَلْ تُحِبُّ ${a[2]}؟`, `Adakah kamu suka ${a[5]}?`],
+      (a) => [`Let's practice ${a[0]} together!`, `لِنَتَدَرَّبْ عَلَى ${a[3]} مَعًا!`, `Mari berlatih ${a[5]} bersama!`],
+      (a) => [`My friend is great at ${a[0]}.`, `صَدِيقِي بَارِعٌ فِي ${a[3]}.`, `Kawan saya hebat dalam ${a[5]}.`],
+      (a) => [`I enjoy ${a[0]} after school.`, `أَسْتَمْتِعُ فِي ${a[3]} بَعْدَ الْمَدْرَسَةِ.`, `Saya seronok ${a[5]} selepas sekolah.`],
+      (a) => [`Can we talk about ${a[0]}?`, `هَلْ نَتَحَدَّثُ عَنْ ${a[3]}؟`, `Boleh kita berbual tentang ${a[5]}?`],
+      (a) => [`Today we are learning ${a[0]}.`, `الْيَوْمَ نَتَعَلَّمُ ${a[2]}.`, `Hari ini kita belajar ${a[5]}.`],
+      (a) => [`Thanks for helping me with ${a[0]}!`, `شُكْرًا لِمُسَاعَدَتِكَ لِي فِي ${a[3]}!`, `Terima kasih bantu saya dengan ${a[5]}!`],
+      (a) => [`Wait for me, I want to join ${a[0]}!`, `اِنْتَظِرْنِي، أُرِيدُ الْمُشَارَكَةَ فِي ${a[3]}!`, `Tunggu saya, saya mahu sertai ${a[5]}!`],
+      (a) => [`Is ${a[0]} your favorite hobby?`, `هَلْ ${a[4]} هِوَايَتُكَ الْمُفَضَّلَةُ؟`, `Adakah ${a[5]} hobi kegemaran kamu?`],
+      (a) => [`That was fun! Let's do ${a[0]} again.`, `كَانَ مُمْتِعًا! لِنُمَارِسْ ${a[2]} مَرَّةً أُخْرَى.`, `Seronoknya! Jom buat ${a[5]} lagi.`]
+    ];
+    let n5 = 1;
+    friendActs.forEach((a) => {
+      friendFrames.forEach((fn) => {
+        const [en, ar, ms] = fn(a);
+        cards.push({
+          id: `5-${n5}`, unit: 5, num: n5++,
+          en, ar, icon: a[1], rom: `Kata kunci: ${a[6]}`, ms,
+          tag: 'Perbualan Kawan'
+        });
+      });
+    });
+
+    // Unit 6: 100 Pets / Animals Conversations (10 pets × 10 gendered frames)
+    const pets = [
+      ['cat','🐱','الْقِطَّة','قِطَّة','f','kucing','al-qiṭṭah'],
+      ['dog','🐶','الْكَلْب','كَلْب','m','anjing','al-kalb'],
+      ['rabbit','🐇','الْأَرْنَب','أَرْنَب','m','arnab','al-arnab'],
+      ['bird','🐦','الطَّائِر','طَائِر','m','burung','aṭ-ṭāʾir'],
+      ['fish','🐟','السَّمَكَة','سَمَكَة','f','ikan','as-samakah'],
+      ['turtle','🐢','السُّلَحْفَاة','سُلَحْفَاة','f','kura-kura','as-sulaḥfāh'],
+      ['hamster','🐹','الْهَامِسْتَر','هَامِسْتَر','m','hamster','al-hāmistar'],
+      ['parrot','🦜','الْبَبَّغَاء','بَبَّغَاء','m','burung kakak tua','al-babbaghāʾ'],
+      ['duck','🦆','الْبَطَّة','بَطَّة','f','itik','al-baṭṭah'],
+      ['horse','🐴','الْحِصَان','حِصَان','m','kuda','al-ḥiṣān']
+    ];
+    const petFrames = [
+      (p) => [`Do you have a ${p[0]}?`, `هَلْ لَدَيْكَ ${p[3]}؟`, `Adakah kamu ada ${p[5]}?`],
+      (p) => [`Look at that cute ${p[0]}!`, `اُنْظُرْ إِلَى ${p[4]==='m'?'ذَلِكَ':'تِلْكَ'} ${p[2]} ${p[4]==='m'?'اللَّطِيف':'اللَّطِيفَة'}!`, `Lihat ${p[5]} yang comel itu!`],
+      (p) => [`The ${p[0]} is very friendly.`, `${p[2]} ${p[4]==='m'?'وَدُودٌ جِدًّا':'وَدُودَةٌ جِدًّا'}.`, `${p[5][0].toUpperCase()+p[5].slice(1)} itu sangat mesra.`],
+      (p) => [`I want to feed the ${p[0]}.`, `أُرِيدُ إِطْعَامَ ${p[2]}.`, `Saya mahu beri makan ${p[5]} itu.`],
+      (p) => [`Where is the ${p[0]} sleeping?`, `أَيْنَ ${p[4]==='m'?'يَنَامُ':'تَنَامُ'} ${p[2]}؟`, `Di manakah ${p[5]} itu tidur?`],
+      (p) => [`Please give water to the ${p[0]}.`, `أَعْطِ الْمَاءَ ${toLi(p[2])}.`, `Sila beri air kepada ${p[5]} itu.`],
+      (p) => [`Can we draw a ${p[0]}?`, `هَلْ يُمْكِنُنَا رَسْمُ ${p[3]}؟`, `Boleh kita lukis seekor ${p[5]}?`],
+      (p) => [`My favorite pet is the ${p[0]}.`, `حَيَوَانِي الْأَلِيفُ الْمُفَضَّلُ هُوَ ${p[2]}.`, `Haiwan kesayangan saya ialah ${p[5]}.`],
+      (p) => [`Be gentle with the ${p[0]}!`, `كُنْ لَطِيفًا مَعَ ${p[2]}!`, `Berlembutlah dengan ${p[5]} itu!`],
+      (p) => [`Take good care of the ${p[0]}.`, `اِعْتَنِ جَيِّدًا بِ${p[2]}.`, `Jaga ${p[5]} itu dengan baik.`]
+    ];
+    let n6 = 1;
+    pets.forEach((p) => {
+      petFrames.forEach((fn) => {
+        const [en, ar, ms] = fn(p);
+        cards.push({
+          id: `6-${n6}`, unit: 6, num: n6++,
+          en, ar, icon: p[1], rom: `Kata kunci: ${p[6]}`, ms,
+          tag: 'Perbualan Haiwan'
+        });
+      });
+    });
+
+    // Unit 7: 100 Basic Picture Exercises (based on U1_RAW with 5 prompt styles)
+    const picPrompts = [
+      (it) => [`What is this picture called? → ${it[0]}`, `${it[1]} (مَا هَذَا فِي الصُّورَةِ؟)`, `Latihan cam gambar: ${it[4]}`],
+      (it) => [`Spell & say: ${it[0]}`, `تَهَجَّ وَانْطِقْ: ${it[1]}`, `Eja & sebut gambar: ${it[4]}`],
+      (it) => [`Complete: This picture is a/an "${it[0]}".`, `أَكْمِلْ: فِي الصُّورَةِ ${it[1]}.`, `Lengkapkan ayat: ${it[4]}`],
+      (it) => [`Say aloud in EN & AR: ${it[0]}`, `اِنْطِقْ بِصَوْتٍ عَالٍ: ${it[1]}`, `Sebut dengan jelas: ${it[4]}`],
+      (it) => [`Find the Arabic for "${it[0]}".`, `اَلْمَعْنَى بِالْعَرَبِيَّةِ: ${it[1]}`, `Padanan gambar: ${it[4]}`]
+    ];
+    U1_RAW.forEach((it, i) => {
+      const [en, ar, ms] = picPrompts[i % picPrompts.length](it);
+      cards.push({
+        id: `7-${i + 1}`, unit: 7, num: i + 1,
+        en, ar, icon: it[2], rom: it[3], ms,
+        quizEn: it[0], quizAr: it[1],
+        tag: 'Latihan Bergambar'
+      });
+    });
+
+    // Unit 8: 100 Bilingual Exercises (50 curated vocab/opposite/number/phrase Qs + 50 sentence practice)
+    const opposites = [
+      ['Big','Small','كَبِير','صَغِير','🐘↔️🐜','besar ↔ kecil'],
+      ['Tall','Short','طَوِيل','قَصِير','🦒↔️📏','tinggi ↔ pendek'],
+      ['Fast','Slow','سَرِيع','بَطِيء','🐆↔️🐢','laju ↔ perlahan'],
+      ['Hot','Cold','حَارّ','بَارِد','🔥↔️🧊','panas ↔ sejuk'],
+      ['New','Old','جَدِيد','قَدِيم','✨↔️🏺','baharu ↔ lama'],
+      ['Happy','Sad','سَعِيد','حَزِين','😄↔️😢','gembira ↔ sedih'],
+      ['Open','Close','يَفْتَح','يُغْلِق','📂↔️🔒','buka ↔ tutup'],
+      ['Up','Down','فَوْق','تَحْت','⬆️↔️⬇️','atas ↔ bawah'],
+      ['Left','Right','يَسَار','يَمِين','⬅️↔️➡️','kiri ↔ kanan'],
+      ['Near','Far','قَرِيب','بَعِيد','📍↔️🔭','dekat ↔ jauh'],
+      ['Inside','Outside','دَاخِل','خَارِج','📥↔️📤','dalam ↔ luar'],
+      ['Morning','Night','صَبَاح','لَيْل','🌞↔️🌃','pagi ↔ malam'],
+      ['Yes','No','نَعَم','لَا','✅↔️❌','ya ↔ tidak'],
+      ['Sit','Stand','يَجْلِس','يَقِف','🪑↔️🧍','duduk ↔ berdiri'],
+      ['Front','Back','أَمَام','خَلْف','⏩↔️⏪','hadapan ↔ belakang']
+    ];
+    let n8 = 1;
+    opposites.forEach((o) => {
+      cards.push({
+        id: `8-${n8}`, unit: 8, num: n8++,
+        en: `Opposite of "${o[0]}" is "${o[1]}".`,
+        ar: `ضِدُّ "${o[2]}" هُوَ "${o[3]}".`,
+        icon: '🔄', rom: 'Latihan Kata Lawan', ms: `Kata lawan: ${o[5]}`,
+        quizEn: `Opposite of ${o[0]} → ${o[1]}`, quizAr: `ضِدُّ ${o[2]} → ${o[3]}`,
+        tag: 'Kata Lawan'
+      });
+    });
+
+    const sums = [
+      ['One + One = Two','وَاحِد + وَاحِد = اِثْنَان','1 + 1 = 2'],
+      ['One + Two = Three','وَاحِد + اِثْنَان = ثَلَاثَة','1 + 2 = 3'],
+      ['Two + Two = Four','اِثْنَان + اِثْنَان = أَرْبَعَة','2 + 2 = 4'],
+      ['Two + Three = Five','اِثْنَان + ثَلَاثَة = خَمْسَة','2 + 3 = 5'],
+      ['Three + Three = Six','ثَلَاثَة + ثَلَاثَة = سِتَّة','3 + 3 = 6'],
+      ['Three + Four = Seven','ثَلَاثَة + أَرْبَعَة = سَبْعَة','3 + 4 = 7'],
+      ['Four + Four = Eight','أَرْبَعَة + أَرْبَعَة = ثَمَانِيَة','4 + 4 = 8'],
+      ['Four + Five = Nine','أَرْبَعَة + خَمْسَة = تِسْعَة','4 + 5 = 9'],
+      ['Five + Five = Ten','خَمْسَة + خَمْسَة = عَشَرَة','5 + 5 = 10'],
+      ['Ten − Four = Six','عَشَرَة − أَرْبَعَة = سِتَّة','10 − 4 = 6']
+    ];
+    sums.forEach((s) => {
+      cards.push({
+        id: `8-${n8}`, unit: 8, num: n8++,
+        en: `Count & Say: ${s[0]}`,
+        ar: `اِحْسِبْ: ${s[1]}`,
+        icon: '🧮', rom: s[2], ms: `Latihan nombor: ${s[2]}`,
+        quizEn: s[0], quizAr: s[1],
+        tag: 'Latihan Nombor'
+      });
+    });
+
+    // 25 Translate-word exercises from Unit 2 (colors, verbs, places, polite)
+    const pickU2 = U2_RAW.slice(0, 10).concat(U2_RAW.slice(40, 48)).concat(U2_RAW.slice(90, 97));
+    pickU2.forEach((w) => {
+      cards.push({
+        id: `8-${n8}`, unit: 8, num: n8++,
+        en: `Translate into Arabic: "${w[0]}"`,
+        ar: `${w[1]}`,
+        icon: w[2], rom: w[3], ms: `Terjemah: ${w[4]}`,
+        quizEn: w[0], quizAr: w[1],
+        tag: 'Terjemahan Kata'
+      });
+    });
+
+    // 50 Conversation Practice exercises drawn uniquely from Units 3, 4, 5, 6
+    const srcUnits = [3, 4, 5, 6];
+    for (let i = 0; i < 50; i++) {
+      const uId = srcUnits[i % srcUnits.length];
+      const uCards = cards.filter((c) => c.unit === uId);
+      const ref = uCards[(i * 7) % uCards.length];
+      cards.push({
+        id: `8-${n8}`, unit: 8, num: n8++,
+        en: `Practice Saying: "${ref.en}"`,
+        ar: `${ref.ar}`,
+        icon: ref.icon, rom: ref.rom, ms: `Latihan ayat: ${ref.ms}`,
+        quizEn: ref.en, quizAr: ref.ar,
+        tag: 'Latihan Ayat'
+      });
+    }
+
+    return cards;
+  }
+
+  const ALL_CARDS = buildAllCards(); // Strictly 800 cards (8 x 100)
+  const UNIT_MAP = new Map();
+  UNITS_META.forEach((u) => UNIT_MAP.set(u.id, ALL_CARDS.filter((c) => c.unit === u.id)));
+
+  /* ===========================================================
+     2. SAFE STORAGE & APPLICATION STATE
+     =========================================================== */
+  const STORAGE_KEY = 'nurlingo3d_v1_state';
+  const defaultState = {
+    xp: 0,
+    streak: 0,
+    lastUnit: 1,
+    statuses: {}, // { cardId: 'mastered' | 'review' }
+    quizStats: { totalCorrect: 0, totalAnswered: 0, sessions: 0 },
+    settings: {
+      fontScale: 1,
+      highContrast: false,
+      reducedMotion: false,
+      showTranslit: true,
+      showMalay: true,
+      sfx: true,
+      rate: 0.9
+    }
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return structuredClone ? structuredClone(defaultState) : JSON.parse(JSON.stringify(defaultState));
+      const parsed = JSON.parse(raw);
+      return {
+        ...defaultState,
+        ...parsed,
+        statuses: parsed.statuses || {},
+        quizStats: { ...defaultState.quizStats, ...(parsed.quizStats || {}) },
+        settings: { ...defaultState.settings, ...(parsed.settings || {}) }
+      };
+    } catch {
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* Safari private fallback */ }
+  }
+
+  let state = loadState();
+  let currentView = 'orbit';
+  let currentUnit = state.lastUnit || 1;
+  let studyDeck = [];
+  let studyIndex = 0;
+  let isFlipped = false;
+  let autoPlayTimer = null;
+
+  /* ===========================================================
+     3. AUDIO ENGINE (Web Speech API + Web Audio SFX)
+     =========================================================== */
+  let cachedVoices = [];
+  let audioCtx = null;
+
+  function refreshVoices() {
+    if (!('speechSynthesis' in window)) return;
+    cachedVoices = window.speechSynthesis.getVoices() || [];
+    const enCount = cachedVoices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('en')).length;
+    const arCount = cachedVoices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('ar')).length;
+    const el = document.getElementById('voiceStatus');
+    if (el) {
+      el.innerHTML = `Inggeris (EN): <strong>${enCount}</strong> suara • Arab (AR): <strong>${arCount}</strong> suara.` +
+        (arCount === 0 ? `<br><span style="color:#b45309;">Tip: Pasang pek suara Bahasa Arab pada peranti/pelayar anda untuk sebutan Arab terbaik.</span>` : '');
+    }
+  }
+
+  if ('speechSynthesis' in window) {
+    refreshVoices();
+    if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+      window.speechSynthesis.onvoiceschanged = refreshVoices;
+    }
+    setTimeout(refreshVoices, 600);
+  }
+
+  function pickVoice(langPrefix) {
+    const lower = langPrefix.toLowerCase();
+    return cachedVoices.find((v) => v.lang && v.lang.toLowerCase() === (lower === 'ar' ? 'ar-sa' : 'en-us'))
+      || cachedVoices.find((v) => v.lang && v.lang.toLowerCase().startsWith(lower))
+      || null;
+  }
+
+  function cleanSpeakText(text, lang) {
+    if (!text) return '';
+    if (lang === 'en') {
+      return text.replace(/→/g, ' is ').replace(/↔️/g, ' opposite ').replace(/["“”]/g, '').replace(/&/g, ' and ').trim();
+    }
+    return text.replace(/[()]/g, ' ').replace(/["“”]/g, '').replace(/→/g, ' ').trim();
+  }
+
+  function speakText(text, lang, onDone) {
+    if (!('speechSynthesis' in window)) {
+      showToast('Pelayar ini tidak menyokong Web Speech API.');
+      if (onDone) onDone();
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const utt = new SpeechSynthesisUtterance(cleanSpeakText(text, lang));
+      const voice = pickVoice(lang);
+      utt.lang = lang === 'ar' ? 'ar-SA' : 'en-US';
+      if (voice) utt.voice = voice;
+      utt.rate = Number(state.settings.rate) || 0.9;
+      utt.pitch = 1.0;
+      utt.onend = () => { if (onDone) onDone(); };
+      utt.onerror = () => { if (onDone) onDone(); };
+      window.speechSynthesis.speak(utt);
+    } catch {
+      if (onDone) onDone();
+    }
+  }
+
+  function stopAutoAudio() {
+    if (autoPlayTimer) { clearTimeout(autoPlayTimer); autoPlayTimer = null; }
+    if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch {} }
+  }
+
+  function playSfx(type) {
+    if (!state.settings.sfx) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+      if (type === 'flip') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(620, now + 0.09);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.start(now); osc.stop(now + 0.12);
+      } else if (type === 'correct') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.09);
+        osc.frequency.setValueAtTime(783.99, now + 0.18);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+        osc.start(now); osc.stop(now + 0.35);
+      } else if (type === 'wrong') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.22);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now); osc.stop(now + 0.26);
+      } else if (type === 'tick') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(480, now);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc.start(now); osc.stop(now + 0.06);
+      }
+    } catch {}
+  }
+
+  /* ===========================================================
+     4. ANIMATED BACKGROUND & CONFETTI CANVAS
+     =========================================================== */
+  const bgCanvas = document.getElementById('bgCanvas');
+  const bgCtx = bgCanvas.getContext('2d');
+  let bgParticles = [];
+
+  function resizeCanvases() {
+    bgCanvas.width = window.innerWidth;
+    bgCanvas.height = window.innerHeight;
+    const cc = document.getElementById('confettiCanvas');
+    cc.width = window.innerWidth;
+    cc.height = window.innerHeight;
+  }
+
+  function initBg() {
+    resizeCanvases();
+    bgParticles = Array.from({ length: 34 }, (_, i) => ({
+      x: Math.random() * bgCanvas.width,
+      y: Math.random() * bgCanvas.height,
+      r: 2 + Math.random() * 6,
+      vx: (Math.random() - 0.5) * 0.45,
+      vy: -0.15 - Math.random() * 0.45,
+      hue: (i * 37) % 360,
+      star: i % 4 === 0,
+      a: 0.2 + Math.random() * 0.45
+    }));
+  }
+
+  function drawStar(ctx, x, y, r, rot) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const ang = (Math.PI * i) / 4;
+      const rad = i % 2 === 0 ? r * 1.6 : r * 0.65;
+      if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+      else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  let bgTick = 0;
+  function animateBg() {
+    bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+    if (!state.settings.reducedMotion) {
+      bgTick += 0.008;
+      for (const p of bgParticles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -20) { p.y = bgCanvas.height + 20; p.x = Math.random() * bgCanvas.width; }
+        if (p.x < -20) p.x = bgCanvas.width + 20;
+        if (p.x > bgCanvas.width + 20) p.x = -20;
+        bgCtx.fillStyle = `hsla(${p.hue}, 90%, 78%, ${p.a})`;
+        if (p.star) drawStar(bgCtx, p.x, p.y, p.r, bgTick + p.hue);
+        else {
+          bgCtx.beginPath();
+          bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          bgCtx.fill();
+        }
+      }
+    }
+    requestAnimationFrame(animateBg);
+  }
+
+  function launchConfetti() {
+    if (state.settings.reducedMotion) return;
+    const cc = document.getElementById('confettiCanvas');
+    const ctx = cc.getContext('2d');
+    const pieces = Array.from({ length: 85 }, () => ({
+      x: Math.random() * cc.width,
+      y: -10 - Math.random() * 140,
+      w: 6 + Math.random() * 8,
+      h: 8 + Math.random() * 10,
+      vx: (Math.random() - 0.5) * 6,
+      vy: 3 + Math.random() * 5,
+      rot: Math.random() * 6.28,
+      vr: (Math.random() - 0.5) * 0.25,
+      color: ['#fbbf24', '#ec4899', '#6366f1', '#10b981', '#06b6d4', '#f43f5e'][Math.floor(Math.random() * 6)]
+    }));
+    let frames = 0;
+    function step() {
+      frames++;
+      ctx.clearRect(0, 0, cc.width, cc.height);
+      pieces.forEach((p) => {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.vy += 0.08;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      if (frames < 150) requestAnimationFrame(step);
+      else ctx.clearRect(0, 0, cc.width, cc.height);
+    }
+    requestAnimationFrame(step);
+  }
+
+  window.addEventListener('resize', () => {
+    resizeCanvases();
+    positionOrbitItems();
+  });
+
+  /* ===========================================================
+     5. DONUT CHART RENDERER (Smooth Animated Canvas)
+     =========================================================== */
+  function drawDonut(canvasId, segments, legendId, pctTextId, centerPctText, subId, centerSubText) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const size = canvas.width;
+    const cx = size / 2;
+    const cy = size / 2;
+    const radius = size * 0.38;
+    const lineW = size * 0.135;
+    const total = segments.reduce((s, x) => s + x.value, 0) || 1;
+
+    let prog = state.settings.reducedMotion ? 1 : 0;
+    function render() {
+      ctx.clearRect(0, 0, size, size);
+      // Track ring
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+      ctx.lineWidth = lineW;
+      ctx.stroke();
+
+      let startAng = -Math.PI / 2;
+      segments.forEach((seg) => {
+        if (seg.value <= 0) return;
+        const slice = (seg.value / total) * Math.PI * 2 * prog;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, startAng, startAng + slice);
+        ctx.strokeStyle = seg.color;
+        ctx.lineWidth = lineW;
+        ctx.lineCap = 'butt';
+        ctx.stroke();
+        startAng += slice;
+      });
+
+      if (prog < 1) {
+        prog = Math.min(1, prog + 0.06);
+        requestAnimationFrame(render);
+      }
+    }
+    render();
+
+    if (pctTextId) document.getElementById(pctTextId).textContent = centerPctText;
+    if (subId && centerSubText !== undefined) document.getElementById(subId).textContent = centerSubText;
+    if (legendId) {
+      document.getElementById(legendId).innerHTML = segments
+        .map((s) => `<span><i style="background:${s.color}"></i>${s.label}: ${s.value}</span>`)
+        .join('');
+    }
+  }
+
+  /* ===========================================================
+     6. HELPERS & UI UPDATES
+     =========================================================== */
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function countStats(unitId = null) {
+    const pool = unitId ? (UNIT_MAP.get(unitId) || []) : ALL_CARDS;
+    let mastered = 0, review = 0;
+    pool.forEach((c) => {
+      const st = state.statuses[c.id];
+      if (st === 'mastered') mastered++;
+      else if (st === 'review') review++;
+    });
+    return { total: pool.length, mastered, review, unseen: pool.length - mastered - review };
+  }
+
+  function updateXpBadge() {
+    document.getElementById('xpBadge').textContent = `⚡ ${state.xp} XP • 🔥 ${state.streak}`;
+  }
+
+  function switchView(viewName) {
+    stopAutoAudio();
+    currentView = viewName;
+    document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+    document.getElementById(`view-${viewName}`).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach((b) => {
+      const active = b.dataset.view === viewName;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-current', active ? 'page' : 'false');
+    });
+    if (viewName === 'orbit') renderHomeOverview();
+    if (viewName === 'study') renderCarousel();
+    if (viewName === 'stats') renderStatsView();
+  }
+
+  /* ===========================================================
+     7. 3D ORBIT MENU & HOME OVERVIEW
+     =========================================================== */
+  let orbitAngle = 0;
+  let orbitAuto = true;
+  let orbitDragging = false;
+  let orbitStartX = 0;
+  let orbitStartAngle = 0;
+
+  function buildOrbitMenu() {
+    const rotator = document.getElementById('orbitRotator');
+    rotator.innerHTML = '';
+    UNITS_META.forEach((u, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'orbit-item';
+      btn.style.background = u.grad;
+      btn.setAttribute('aria-label', `${u.title}, 100 kad`);
+      btn.innerHTML = `
+        <span class="oi-unit">Unit ${u.id}</span>
+        <span class="oi-icon" aria-hidden="true">${u.icon}</span>
+        <span class="oi-title">${u.short}</span>
+        <span class="oi-meta">100 Kad • EN⇄AR</span>
+      `;
+      btn.addEventListener('click', (e) => {
+        if (Math.abs(e.clientX - orbitStartX) > 10 && orbitDragging) return;
+        const target = -idx * (360 / UNITS_META.length);
+        const norm = ((orbitAngle % 360) + 360) % 360;
+        const tNorm = ((target % 360) + 360) % 360;
+        const diff = Math.min(Math.abs(norm - tNorm), 360 - Math.abs(norm - tNorm));
+        if (diff < 22) {
+          openUnit(u.id);
+        } else {
+          orbitAngle = target;
+          positionOrbitItems();
+          playSfx('tick');
+        }
+      });
+      rotator.appendChild(btn);
+    });
+    positionOrbitItems();
+    initOrbitInteractions();
+    animateOrbit();
+  }
+
+  function getOrbitRadius() {
+    const stage = document.getElementById('orbitStage');
+    const w = stage ? stage.clientWidth : window.innerWidth;
+    if (w < 480) return { rx: 128, rz: 105 };
+    if (w < 780) return { rx: 225, rz: 155 };
+    return { rx: 325, rz: 195 };
+  }
+
+  function getActiveOrbitIndex() {
+    const step = 360 / UNITS_META.length;
+    const raw = Math.round(-orbitAngle / step);
+    return ((raw % UNITS_META.length) + UNITS_META.length) % UNITS_META.length;
+  }
+
+  function positionOrbitItems() {
+    const items = document.querySelectorAll('.orbit-item');
+    const count = items.length;
+    const { rx, rz } = getOrbitRadius();
+    items.forEach((el, idx) => {
+      const deg = orbitAngle + idx * (360 / count);
+      const rad = (deg * Math.PI) / 180;
+      const x = Math.sin(rad) * rx;
+      const z = Math.cos(rad) * rz;
+      const y = Math.sin(rad * 2) * -14;
+      const depth = (z + rz) / (2 * rz); // 0 back -> 1 front
+      const scale = 0.62 + depth * 0.44;
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) scale(${scale.toFixed(3)})`;
+      el.style.opacity = (0.38 + depth * 0.62).toFixed(2);
+      el.style.zIndex = String(Math.round(depth * 100));
+    });
+  }
+
+  function animateOrbit() {
+    if (orbitAuto && !orbitDragging && !state.settings.reducedMotion && currentView === 'orbit') {
+      orbitAngle -= 0.18;
+      positionOrbitItems();
+    }
+    requestAnimationFrame(animateOrbit);
+  }
+
+  function initOrbitInteractions() {
+    const stage = document.getElementById('orbitStage');
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.orbit-item')) {
+        orbitStartX = e.clientX;
+        return;
+      }
+      orbitDragging = true;
+      orbitStartX = e.clientX;
+      orbitStartAngle = orbitAngle;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!orbitDragging) return;
+      orbitAngle = orbitStartAngle + (e.clientX - orbitStartX) * 0.45;
+      positionOrbitItems();
+    });
+    window.addEventListener('pointerup', () => { orbitDragging = false; });
+  }
+
+  function renderHomeOverview() {
+    const grid = document.getElementById('unitGrid');
+    grid.innerHTML = UNITS_META.map((u) => {
+      const st = countStats(u.id);
+      const pct = Math.round((st.mastered / st.total) * 100);
+      return `
+        <button class="unit-card" type="button" style="background:${u.grad}" data-open-unit="${u.id}">
+          <div class="unit-card-top">
+            <span class="unit-card-icon" aria-hidden="true">${u.icon}</span>
+            <span class="unit-badge">${st.mastered}/100 (${pct}%)</span>
+          </div>
+          <h3>${u.title}</h3>
+          <p>${u.desc}</p>
+          <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%"></div></div>
+        </button>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('[data-open-unit]').forEach((b) => {
+      b.addEventListener('click', () => openUnit(Number(b.dataset.openUnit)));
+    });
+
+    const all = countStats(null);
+    const pct = Math.round((all.mastered / all.total) * 100);
+    drawDonut(
+      'homeDonut',
+      [
+        { label: 'Dikuasai', value: all.mastered, color: '#10b981' },
+        { label: 'Ulangkaji', value: all.review, color: '#f59e0b' },
+        { label: 'Belum', value: all.unseen, color: 'rgba(255,255,255,0.35)' }
+      ],
+      'homeDonutLegend',
+      'homeDonutPct',
+      `${pct}%`
+    );
+  }
+
+  /* ===========================================================
+     8. STUDY VIEW: 3D INTERACTIVE CAROUSEL & FLASHCARDS
+     =========================================================== */
+  function openUnit(unitId) {
+    currentUnit = unitId;
+    state.lastUnit = unitId;
+    saveState();
+    document.getElementById('unitSelect').value = String(unitId);
+    document.getElementById('filterSelect').value = 'all';
+    document.getElementById('searchInput').value = '';
+    rebuildStudyDeck();
+    switchView('study');
+  }
+
+  function rebuildStudyDeck() {
+    const filter = document.getElementById('filterSelect').value;
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const base = UNIT_MAP.get(currentUnit) || [];
+    studyDeck = base.filter((c) => {
+      const st = state.statuses[c.id] || 'unseen';
+      if (filter !== 'all' && st !== filter) return false;
+      if (q) {
+        const hay = `${c.en} ${c.ar} ${c.rom} ${c.ms} ${c.num}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    studyIndex = 0;
+    isFlipped = false;
+    const meta = UNITS_META.find((u) => u.id === currentUnit);
+    document.getElementById('studyUnitTitle').textContent = `${meta.icon} ${meta.title}`;
+    document.getElementById('studyUnitDesc').textContent = `${meta.desc} • ${studyDeck.length} kad dipaparkan`;
+    renderCarousel();
+  }
+
+  function buildCardHTML(card, role) {
+    const st = state.statuses[card.id];
+    const stChip = st === 'mastered'
+      ? '<span class="chip mastered">✅ Dikuasai</span>'
+      : st === 'review'
+      ? '<span class="chip review">⭐ Ulangkaji</span>'
+      : `<span class="chip">${escapeHtml(card.tag)}</span>`;
+    const helperMs = state.settings.showMalay
+      ? `<div class="card-helper-ms">🇲🇾 ${escapeHtml(card.ms)}</div>`
+      : '';
+    const translit = state.settings.showTranslit
+      ? `<div class="card-sub">${escapeHtml(card.rom)}</div>`
+      : '';
+    const flippedCls = role === 'center' && isFlipped ? 'flipped' : '';
+    const enSay = escapeHtml(card.en);
+    const arSay = escapeHtml(card.ar);
+
+    return `
+      <div class="flashcard-inner ${flippedCls}" data-role="${role}" role="button" tabindex="${role === 'center' ? 0 : -1}" aria-label="Kad ${card.num}: ${enSay}. Klik untuk pusing.">
+        <div class="card-face card-front">
+          <div class="card-top-bar">
+            <span class="chip num">#${card.num} / 100</span>
+            ${stChip}
+          </div>
+          <div class="pic-frame" aria-hidden="true">${card.icon}</div>
+          <div>
+            <div class="card-en-text">${enSay}</div>
+            ${helperMs ? `<div style="margin-top:8px;">${helperMs}</div>` : ''}
+          </div>
+          <div class="audio-row">
+            <button type="button" class="btn btn-en" data-speak-lang="en" data-speak-text="${enSay}">🔊 Audio EN</button>
+            <button type="button" class="btn btn-light" data-action="flip">🔄 Belakang (Arab)</button>
+          </div>
+        </div>
+        <div class="card-face card-back">
+          <div class="card-top-bar">
+            <span class="chip ar">العربية • #${card.num}</span>
+            ${stChip}
+          </div>
+          <div class="pic-frame" aria-hidden="true">${card.icon}</div>
+          <div style="width:100%;">
+            <div class="card-ar-text" lang="ar">${arSay}</div>
+            ${translit}
+            ${helperMs ? `<div style="margin-top:6px;">${helperMs}</div>` : ''}
+          </div>
+          <div class="audio-row">
+            <button type="button" class="btn btn-ar" data-speak-lang="ar" data-speak-text="${arSay}">🔊 Audio AR</button>
+            <button type="button" class="btn btn-light" data-action="flip">🔄 Depan (EN)</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderCarousel() {
+    const vp = document.getElementById('carouselViewport');
+    const slider = document.getElementById('cardSlider');
+    const maxEl = document.getElementById('sliderMax');
+    const counter = document.getElementById('cardCounter');
+
+    if (!studyDeck.length) {
+      vp.innerHTML = `<div class="empty-state"><h3>Tiada kad sepadan 😅</h3><p style="margin-top:6px;opacity:0.85;">Tukar penapis atau kosongkan carian untuk melihat semua kad unit ini.</p><button class="btn btn-light" id="clearFilterBtn" style="margin-top:12px;">Papar Semua Kad</button></div>`;
+      counter.textContent = '0 / 0';
+      slider.max = 1; slider.value = 1; maxEl.textContent = '0';
+      document.getElementById('clearFilterBtn')?.addEventListener('click', () => {
+        document.getElementById('filterSelect').value = 'all';
+        document.getElementById('searchInput').value = '';
+        rebuildStudyDeck();
+      });
+      return;
+    }
+
+    const total = studyDeck.length;
+    studyIndex = ((studyIndex % total) + total) % total;
+    const prevIdx = (studyIndex - 1 + total) % total;
+    const nextIdx = (studyIndex + 1) % total;
+
+    const slots = [];
+    if (total > 1) slots.push({ idx: prevIdx, role: 'left' });
+    slots.push({ idx: studyIndex, role: 'center' });
+    if (total > 2) slots.push({ idx: nextIdx, role: 'right' });
+
+    vp.innerHTML = slots.map((s) =>
+      `<div class="carousel-slot ${s.role}" data-slot="${s.role}">${buildCardHTML(studyDeck[s.idx], s.role)}</div>`
+    ).join('');
+
+    counter.textContent = `${studyIndex + 1} / ${total}`;
+    slider.max = String(total);
+    slider.value = String(studyIndex + 1);
+    maxEl.textContent = String(total);
+
+    // Wire interactions
+    vp.querySelectorAll('.carousel-slot').forEach((slot) => {
+      const role = slot.dataset.slot;
+      if (role === 'left') {
+        slot.addEventListener('click', () => stepCard(-1));
+      } else if (role === 'right') {
+        slot.addEventListener('click', () => stepCard(1));
+      } else {
+        const inner = slot.querySelector('.flashcard-inner');
+        inner.addEventListener('click', (e) => {
+          const speakBtn = e.target.closest('[data-speak-lang]');
+          if (speakBtn) {
+            e.stopPropagation();
+            stopAutoAudio();
+            speakText(speakBtn.dataset.speakText, speakBtn.dataset.speakLang);
+            return;
+          }
+          if (e.target.closest('[data-action="flip"]')) {
+            e.stopPropagation();
+            flipCurrentCard();
+            return;
+          }
+          flipCurrentCard();
+        });
+      }
+    });
+  }
+
+  function stepCard(delta) {
+    if (!studyDeck.length) return;
+    stopAutoAudio();
+    studyIndex = (studyIndex + delta + studyDeck.length) % studyDeck.length;
+    isFlipped = false;
+    playSfx('tick');
+    renderCarousel();
+  }
+
+  function flipCurrentCard() {
+    if (!studyDeck.length) return;
+    isFlipped = !isFlipped;
+    playSfx('flip');
+    const centerInner = document.querySelector('.carousel-slot.center .flashcard-inner');
+    if (centerInner) centerInner.classList.toggle('flipped', isFlipped);
+  }
+
+  function markCardStatus(status) {
+    if (!studyDeck.length) return;
+    const card = studyDeck[studyIndex];
+    const prev = state.statuses[card.id];
+    state.statuses[card.id] = status;
+    if (status === 'mastered' && prev !== 'mastered') {
+      state.xp += 10;
+      state.streak += 1;
+      playSfx('correct');
+      showToast(`Hebat! "${card.en}" ditanda Dikuasai (+10 XP) ✅`);
+    } else if (status === 'review') {
+      playSfx('tick');
+      showToast(`"${card.en}" ditambah ke senarai Ulangkaji ⭐`);
+    }
+    updateXpBadge();
+    saveState();
+    renderCarousel();
+  }
+
+  // Swipe support for 3D carousel
+  (function initCarouselSwipe() {
+    const vp = document.getElementById('carouselViewport');
+    let sx = 0, sy = 0, down = false;
+    vp.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      sx = e.clientX; sy = e.clientY; down = true;
+    });
+    vp.addEventListener('pointerup', (e) => {
+      if (!down) return;
+      down = false;
+      const dx = e.clientX - sx;
+      const dy = e.clientY - sy;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) {
+        stepCard(dx < 0 ? 1 : -1);
+      }
+    });
+  })();
+
+  /* ===========================================================
+     9. INTERACTIVE QUIZ + DONUT SCORE CHART
+     =========================================================== */
+  let quizQueue = [];
+  let quizIdx = 0;
+  let quizCorrect = 0;
+  let quizStreak = 0;
+  let quizWrongList = [];
+  let quizMode = 'en-ar';
+  let quizAnswered = false;
+  let lastQuizCfg = { unit: 'all', mode: 'en-ar', count: 10 };
+
+  function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function startQuiz(unitVal, mode, count) {
+    stopAutoAudio();
+    lastQuizCfg = { unit: unitVal, mode, count };
+    quizMode = mode;
+    const pool = unitVal === 'all' ? ALL_CARDS : (UNIT_MAP.get(Number(unitVal)) || ALL_CARDS);
+    const n = Math.min(Number(count), pool.length);
+    quizQueue = shuffleArr(pool).slice(0, n);
+    quizIdx = 0;
+    quizCorrect = 0;
+    quizStreak = 0;
+    quizWrongList = [];
+    document.getElementById('quizSetup').style.display = 'none';
+    document.getElementById('quizResult').style.display = 'none';
+    document.getElementById('quizActive').style.display = 'block';
+    renderQuizQuestion();
+  }
+
+  function getQuizLabel(card, lang) {
+    if (lang === 'en') return card.quizEn || card.en;
+    return card.quizAr || card.ar;
+  }
+
+  function renderQuizQuestion() {
+    quizAnswered = false;
+    const q = quizQueue[quizIdx];
+    const total = quizQueue.length;
+    document.getElementById('quizProgressLabel').textContent = `Soalan ${quizIdx + 1} / ${total}`;
+    document.getElementById('quizScoreLabel').textContent = `✅ ${quizCorrect} Betul`;
+    document.getElementById('quizStreakLabel').textContent = `🔥 Streak: ${quizStreak}`;
+    document.getElementById('quizProgressBar').style.width = `${Math.round((quizIdx / total) * 100)}%`;
+
+    const tag = document.getElementById('quizPromptTag');
+    const pic = document.getElementById('quizPic');
+    const promptText = document.getElementById('quizPromptText');
+    const promptSub = document.getElementById('quizPromptSub');
+    const audioBtn = document.getElementById('quizAudioBtn');
+
+    pic.textContent = q.icon;
+    const qEn = getQuizLabel(q, 'en');
+    const qAr = getQuizLabel(q, 'ar');
+
+    if (quizMode === 'en-ar') {
+      tag.textContent = 'Inggeris → Pilih Bahasa Arab';
+      promptText.className = 'card-en-text';
+      promptText.textContent = qEn;
+      promptSub.textContent = state.settings.showMalay ? `Panduan: ${q.ms}` : '';
+      audioBtn.style.display = 'inline-flex';
+      audioBtn.onclick = () => speakText(qEn, 'en');
+    } else if (quizMode === 'ar-en') {
+      tag.textContent = 'Arab → Pilih Bahasa Inggeris';
+      promptText.className = 'card-ar-text';
+      promptText.textContent = qAr;
+      promptSub.textContent = state.settings.showTranslit ? q.rom : '';
+      audioBtn.style.display = 'inline-flex';
+      audioBtn.onclick = () => speakText(qAr, 'ar');
+    } else {
+      tag.textContent = 'Teka Gambar → Pilih EN / AR';
+      promptText.className = 'card-en-text';
+      promptText.textContent = 'Apakah gambar ini?';
+      promptSub.textContent = `Unit ${q.unit} • #${q.num}`;
+      audioBtn.style.display = 'none';
+    }
+
+    // Build 3 unique distractors from same unit (fallback to ALL_CARDS)
+    const unitPool = UNIT_MAP.get(q.unit) || ALL_CARDS;
+    const seen = new Set([qEn + '|' + qAr]);
+    const distractors = [];
+    for (const cand of shuffleArr(unitPool)) {
+      const key = getQuizLabel(cand, 'en') + '|' + getQuizLabel(cand, 'ar');
+      if (!seen.has(key)) { seen.add(key); distractors.push(cand); }
+      if (distractors.length === 3) break;
+    }
+    const opts = shuffleArr([q, ...distractors]);
+
+    const optBox = document.getElementById('quizOptions');
+    optBox.innerHTML = opts.map((o) => {
+      const oEn = escapeHtml(getQuizLabel(o, 'en'));
+      const oAr = escapeHtml(getQuizLabel(o, 'ar'));
+      const isRight = o.id === q.id;
+      let inner = '';
+      if (quizMode === 'en-ar') inner = `<span class="ar-opt" lang="ar">${oAr}</span>`;
+      else if (quizMode === 'ar-en') inner = `<span>${oEn}</span>`;
+      else inner = `<span>${oEn}</span><span class="ar-opt" lang="ar">${oAr}</span>`;
+      return `<button type="button" class="quiz-opt" data-right="${isRight ? '1' : '0'}">${inner}</button>`;
+    }).join('');
+
+    const fb = document.getElementById('quizFeedback');
+    fb.className = 'quiz-feedback';
+    fb.textContent = '';
+    const nextBtn = document.getElementById('quizNextBtn');
+    nextBtn.style.display = 'none';
+
+    optBox.querySelectorAll('.quiz-opt').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (quizAnswered) return;
+        quizAnswered = true;
+        const ok = btn.dataset.right === '1';
+        optBox.querySelectorAll('.quiz-opt').forEach((b) => {
+          b.disabled = true;
+          if (b.dataset.right === '1') b.classList.add('correct');
+        });
+        if (ok) {
+          quizCorrect++;
+          quizStreak++;
+          state.xp += 15;
+          state.streak = Math.max(state.streak, quizStreak);
+          playSfx('correct');
+          fb.className = 'quiz-feedback show ok';
+          fb.textContent = `🎉 Betul! ${qEn} = ${qAr} (+15 XP)`;
+        } else {
+          btn.classList.add('wrong');
+          quizStreak = 0;
+          quizWrongList.push(q);
+          playSfx('wrong');
+          fb.className = 'quiz-feedback show bad';
+          fb.textContent = `😅 Kurang tepat. Jawapan: ${qEn} = ${qAr}`;
+        }
+        updateXpBadge();
+        saveState();
+        document.getElementById('quizScoreLabel').textContent = `✅ ${quizCorrect} Betul`;
+        document.getElementById('quizStreakLabel').textContent = `🔥 Streak: ${quizStreak}`;
+        nextBtn.textContent = quizIdx + 1 < total ? 'Soalan Seterusnya ➡️' : 'Lihat Graf Donat Markah 🍩';
+        nextBtn.style.display = 'inline-flex';
+      });
+    });
+  }
+
+  function finishQuiz() {
+    const total = quizQueue.length || 1;
+    const wrong = total - quizCorrect;
+    const pct = Math.round((quizCorrect / total) * 100);
+
+    state.quizStats.totalCorrect += quizCorrect;
+    state.quizStats.totalAnswered += total;
+    state.quizStats.sessions += 1;
+    saveState();
+
+    document.getElementById('quizActive').style.display = 'none';
+    document.getElementById('quizResult').style.display = 'block';
+
+    let msg = 'Teruskan berlatih — setiap cubaan menjadikan anda lebih mahir!';
+    if (pct >= 90) { msg = '🌟 Mumtaz! Cemerlang luar biasa!'; launchConfetti(); }
+    else if (pct >= 70) { msg = '👏 Bagus sekali! Penguasaan yang sangat mantap!'; launchConfetti(); }
+    else if (pct >= 50) { msg = '👍 Usaha yang baik! Ulang semula kad yang terlepas.'; }
+    document.getElementById('quizResultMsg').textContent = msg;
+
+    drawDonut(
+      'quizDonut',
+      [
+        { label: 'Betul', value: quizCorrect, color: '#10b981' },
+        { label: 'Salah', value: wrong, color: '#ef4444' }
+      ],
+      'quizDonutLegend',
+      'quizDonutPct',
+      `${pct}%`,
+      'quizDonutSub',
+      `${quizCorrect} / ${total} Betul`
+    );
+
+    const wBox = document.getElementById('wrongReviewBox');
+    if (quizWrongList.length) {
+      wBox.innerHTML = `<h3 style="text-align:center;">🔁 Semak Jawapan Yang Perlu Diulang (${quizWrongList.length})</h3>` +
+        quizWrongList.map((c) => `
+          <div class="wrong-item">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:1.8rem;">${c.icon}</span>
+              <div>
+                <strong>${escapeHtml(getQuizLabel(c, 'en'))}</strong>
+                <div style="font-family:var(--font-ar);direction:rtl;font-size:1.25rem;color:#831843;">${escapeHtml(getQuizLabel(c, 'ar'))}</div>
+                <small style="color:#475569;">${escapeHtml(c.ms)}</small>
+              </div>
+            </div>
+            <button type="button" class="btn btn-ar" data-qreview-ar="${escapeHtml(getQuizLabel(c, 'ar'))}">🔊 AR</button>
+          </div>
+        `).join('');
+      wBox.querySelectorAll('[data-qreview-ar]').forEach((b) => {
+        b.addEventListener('click', () => speakText(b.dataset.qreviewAr, 'ar'));
+      });
+    } else {
+      wBox.innerHTML = `<div style="background:rgba(16,185,129,0.22);border-radius:16px;padding:14px;font-weight:800;">💯 Tiada kesalahan! Semua jawapan tepat!</div>`;
+    }
+  }
+
+  /* ===========================================================
+     10. STATS VIEW
+     =========================================================== */
+  function renderStatsView() {
+    const all = countStats(null);
+    const mPct = Math.round((all.mastered / all.total) * 100);
+    drawDonut(
+      'statsMasteryDonut',
+      [
+        { label: 'Dikuasai', value: all.mastered, color: '#10b981' },
+        { label: 'Ulangkaji', value: all.review, color: '#f59e0b' },
+        { label: 'Belum', value: all.unseen, color: 'rgba(255,255,255,0.3)' }
+      ],
+      'statsMasteryLegend',
+      'statsMasteryPct',
+      `${mPct}%`
+    );
+
+    const qs = state.quizStats;
+    const wrong = Math.max(0, qs.totalAnswered - qs.totalCorrect);
+    const qPct = qs.totalAnswered ? Math.round((qs.totalCorrect / qs.totalAnswered) * 100) : 0;
+    drawDonut(
+      'statsQuizDonut',
+      qs.totalAnswered
+        ? [
+            { label: 'Betul', value: qs.totalCorrect, color: '#06b6d4' },
+            { label: 'Salah', value: wrong, color: '#f43f5e' }
+          ]
+        : [{ label: 'Belum ada data', value: 1, color: 'rgba(255,255,255,0.25)' }],
+      'statsQuizLegend',
+      'statsQuizPct',
+      `${qPct}%`,
+      'statsQuizSub',
+      qs.totalAnswered ? `${qs.sessions} sesi kuiz` : 'Belum ada kuiz'
+    );
+
+    const grid = document.getElementById('unitStatsGrid');
+    grid.innerHTML = UNITS_META.map((u) => {
+      const st = countStats(u.id);
+      const p = Math.round((st.mastered / st.total) * 100);
+      return `
+        <div class="unit-stat-card" data-stat-unit="${u.id}" role="button" tabindex="0">
+          <div style="font-size:2rem;">${u.icon}</div>
+          <div style="flex:1;min-width:0;">
+            <strong style="display:block;font-size:0.9rem;">Unit ${u.id}: ${u.short}</strong>
+            <small style="opacity:0.86;">✅ ${st.mastered} • ⭐ ${st.review} • Belum ${st.unseen}</small>
+            <div class="mini-bar" style="margin-top:6px;"><div class="mini-bar-fill" style="width:${p}%;background:#34d399;"></div></div>
+          </div>
+          <strong style="font-size:1.05rem;">${p}%</strong>
+        </div>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('[data-stat-unit]').forEach((el) => {
+      const go = () => openUnit(Number(el.dataset.statUnit));
+      el.addEventListener('click', go);
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
+  }
+
+  /* ===========================================================
+     11. UDL SETTINGS & DOWNLOADS / PRINT
+     =========================================================== */
+  function applySettings() {
+    document.documentElement.style.setProperty('--font-scale', String(state.settings.fontScale));
+    document.documentElement.classList.toggle('high-contrast', Boolean(state.settings.highContrast));
+    document.documentElement.classList.toggle('reduced-motion', Boolean(state.settings.reducedMotion));
+    document.getElementById('toggleContrast').checked = Boolean(state.settings.highContrast);
+    document.getElementById('toggleMotion').checked = Boolean(state.settings.reducedMotion);
+    document.getElementById('toggleTranslit').checked = Boolean(state.settings.showTranslit);
+    document.getElementById('toggleMalay').checked = Boolean(state.settings.showMalay);
+    document.getElementById('toggleSfx').checked = Boolean(state.settings.sfx);
+    document.getElementById('rateSlider').value = String(state.settings.rate);
+    document.getElementById('rateValue').textContent = `${Number(state.settings.rate).toFixed(2).replace(/\.00$/, '')}x`;
+  }
+
+  function triggerDownload(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 250);
+  }
+
+  function downloadSelfHtml() {
+    const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    triggerDownload(html, 'index.html', 'text/html;charset=utf-8');
+    showToast('Fail index.html dimuat turun! 📄');
+  }
+
+  function downloadCsv() {
+    const header = 'ID,Unit,Nombor,Ikon,Bahasa_Inggeris,Bahasa_Arab,Transliterasi,Bahasa_Melayu,Kategori,Status\n';
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = ALL_CARDS.map((c) => [
+      c.id, c.unit, c.num, c.icon, c.en, c.ar, c.rom, c.ms, c.tag, state.statuses[c.id] || 'unseen'
+    ].map(esc).join(',')).join('\n');
+    // UTF-8 BOM so Excel renders Arabic cleanly
+    triggerDownload('\uFEFF' + header + rows, 'nurlingo_800_flashcards_en_ar.csv', 'text/csv;charset=utf-8');
+    showToast('800 kad dieksport ke CSV! 📊');
+  }
+
+  function downloadJson() {
+    triggerDownload(JSON.stringify(ALL_CARDS, null, 2), 'nurlingo_800_flashcards_en_ar.json', 'application/json;charset=utf-8');
+    showToast('800 kad dieksport ke JSON! 🧾');
+  }
+
+  function downloadReport() {
+    const report = {
+      app: 'NurLingo 3D',
+      generatedAt: new Date().toISOString(),
+      xp: state.xp,
+      streak: state.streak,
+      quizStats: state.quizStats,
+      overall: countStats(null),
+      byUnit: UNITS_META.map((u) => ({ unit: u.id, title: u.title, ...countStats(u.id) }))
+    };
+    triggerDownload(JSON.stringify(report, null, 2), 'nurlingo_laporan_skor.json', 'application/json;charset=utf-8');
+    showToast('Laporan skor dimuat turun! 🍩');
+  }
+
+  function printCurrentUnit() {
+    const meta = UNITS_META.find((u) => u.id === currentUnit);
+    const list = UNIT_MAP.get(currentUnit) || [];
+    const printEl = document.getElementById('printArea');
+    printEl.innerHTML = `<div class="print-title">${escapeHtml(meta.title)} (100 Kad EN ⇄ AR)</div>` +
+      `<div class="print-grid">` +
+      list.map((c) => `
+        <div class="print-card">
+          <div class="p-icon">${c.icon}</div>
+          <div class="p-en">#${c.num} ${escapeHtml(c.en)}</div>
+          <div class="p-ar" lang="ar">${escapeHtml(c.ar)}</div>
+          <div class="p-sub">${escapeHtml(c.rom)} • ${escapeHtml(c.ms)}</div>
+        </div>
+      `).join('') +
+      `</div>`;
+    closeModal('dlModal');
+    setTimeout(() => window.print(), 180);
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  /* ===========================================================
+     12. INITIALIZATION & EVENT WIRING
+     =========================================================== */
+  function initSelectors() {
+    const unitSel = document.getElementById('unitSelect');
+    const qUnitSel = document.getElementById('quizUnitSelect');
+    unitSel.innerHTML = UNITS_META.map((u) => `<option value="${u.id}">${u.icon} Unit ${u.id}: ${u.short}</option>`).join('');
+    unitSel.value = String(currentUnit);
+    qUnitSel.innerHTML = `<option value="all">🌈 Campuran Semua 8 Unit (800 Kad)</option>` +
+      UNITS_META.map((u) => `<option value="${u.id}">${u.icon} Unit ${u.id}: ${u.short}</option>`).join('');
+  }
+
+  function wireEvents() {
+    document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
+    document.getElementById('goHomeBrand').addEventListener('click', () => switchView('orbit'));
+
+    // Orbit controls
+    document.getElementById('orbitPrevBtn').addEventListener('click', () => {
+      orbitAuto = false;
+      document.getElementById('orbitToggleBtn').textContent = '▶️ Putar';
+      orbitAngle += 360 / UNITS_META.length;
+      positionOrbitItems();
+      playSfx('tick');
+    });
+    document.getElementById('orbitNextBtn').addEventListener('click', () => {
+      orbitAuto = false;
+      document.getElementById('orbitToggleBtn').textContent = '▶️ Putar';
+      orbitAngle -= 360 / UNITS_META.length;
+      positionOrbitItems();
+      playSfx('tick');
+    });
+    document.getElementById('orbitToggleBtn').addEventListener('click', (e) => {
+      orbitAuto = !orbitAuto;
+      e.currentTarget.textContent = orbitAuto ? '⏸️ Henti Putar' : '▶️ Putar';
+    });
+    document.getElementById('orbitOpenActiveBtn').addEventListener('click', () => {
+      const idx = getActiveOrbitIndex();
+      openUnit(UNITS_META[idx].id);
+    });
+    document.getElementById('quickQuizAllBtn').addEventListener('click', () => {
+      document.getElementById('quizUnitSelect').value = 'all';
+      switchView('quiz');
+    });
+    document.getElementById('quickResumeBtn').addEventListener('click', () => openUnit(state.lastUnit || 1));
+
+    // Study controls
+    document.getElementById('unitSelect').addEventListener('change', (e) => openUnit(Number(e.target.value)));
+    document.getElementById('filterSelect').addEventListener('change', rebuildStudyDeck);
+    document.getElementById('searchInput').addEventListener('input', rebuildStudyDeck);
+    document.getElementById('shuffleBtn').addEventListener('click', () => {
+      studyDeck = shuffleArr(studyDeck);
+      studyIndex = 0; isFlipped = false;
+      renderCarousel();
+      showToast('Kad telah disusun secara rawak! 🔀');
+    });
+    document.getElementById('flipCardBtn').addEventListener('click', flipCurrentCard);
+    document.getElementById('prevCardBtn').addEventListener('click', () => stepCard(-1));
+    document.getElementById('nextCardBtn').addEventListener('click', () => stepCard(1));
+    document.getElementById('cardSlider').addEventListener('input', (e) => {
+      studyIndex = Number(e.target.value) - 1;
+      isFlipped = false;
+      renderCarousel();
+    });
+    document.getElementById('markReviewBtn').addEventListener('click', () => markCardStatus('review'));
+    document.getElementById('markMasteredBtn').addEventListener('click', () => markCardStatus('mastered'));
+    document.getElementById('autoPlayUnitBtn').addEventListener('click', () => {
+      if (!studyDeck.length) return;
+      stopAutoAudio();
+      const c = studyDeck[studyIndex];
+      speakText(c.en, 'en', () => {
+        autoPlayTimer = setTimeout(() => {
+          if (!isFlipped) flipCurrentCard();
+          speakText(c.ar, 'ar');
+        }, 420);
+      });
+    });
+    document.getElementById('startUnitQuizBtn').addEventListener('click', () => {
+      document.getElementById('quizUnitSelect').value = String(currentUnit);
+      switchView('quiz');
+      startQuiz(String(currentUnit), document.getElementById('quizModeSelect').value, 10);
+    });
+
+    // Quiz controls
+    document.getElementById('startQuizBtn').addEventListener('click', () => {
+      startQuiz(
+        document.getElementById('quizUnitSelect').value,
+        document.getElementById('quizModeSelect').value,
+        document.getElementById('quizCountSelect').value
+      );
+    });
+    document.getElementById('quizNextBtn').addEventListener('click', () => {
+      if (quizIdx + 1 < quizQueue.length) { quizIdx++; renderQuizQuestion(); }
+      else finishQuiz();
+    });
+    document.getElementById('quitQuizBtn').addEventListener('click', () => {
+      document.getElementById('quizActive').style.display = 'none';
+      document.getElementById('quizSetup').style.display = 'block';
+    });
+    document.getElementById('retryQuizBtn').addEventListener('click', () => startQuiz(lastQuizCfg.unit, lastQuizCfg.mode, lastQuizCfg.count));
+    document.getElementById('newQuizBtn').addEventListener('click', () => {
+      document.getElementById('quizResult').style.display = 'none';
+      document.getElementById('quizSetup').style.display = 'block';
+    });
+    document.getElementById('goStatsBtn').addEventListener('click', () => switchView('stats'));
+
+    // Reset progress
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      if (!confirm('Adakah anda pasti mahu memadam semua XP, status kad dan rekod kuiz?')) return;
+      state.xp = 0; state.streak = 0; state.statuses = {};
+      state.quizStats = { totalCorrect: 0, totalAnswered: 0, sessions: 0 };
+      saveState(); updateXpBadge(); renderStatsView(); renderHomeOverview();
+      showToast('Semua kemajuan telah diset semula.');
+    });
+
+    // Modals
+    document.getElementById('openUdlBtn').addEventListener('click', () => { refreshVoices(); openModal('udlModal'); });
+    document.getElementById('openDlBtn').addEventListener('click', () => openModal('dlModal'));
+    document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => closeModal(b.dataset.close)));
+    document.querySelectorAll('.modal-backdrop').forEach((bd) => {
+      bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); });
+    });
+
+    // UDL controls
+    document.getElementById('fontDownBtn').addEventListener('click', () => { state.settings.fontScale = Math.max(0.85, Number((state.settings.fontScale - 0.1).toFixed(2))); applySettings(); saveState(); });
+    document.getElementById('fontResetBtn').addEventListener('click', () => { state.settings.fontScale = 1; applySettings(); saveState(); });
+    document.getElementById('fontUpBtn').addEventListener('click', () => { state.settings.fontScale = Math.min(1.35, Number((state.settings.fontScale + 0.1).toFixed(2))); applySettings(); saveState(); });
+    document.getElementById('toggleContrast').addEventListener('change', (e) => { state.settings.highContrast = e.target.checked; applySettings(); saveState(); });
+    document.getElementById('toggleMotion').addEventListener('change', (e) => { state.settings.reducedMotion = e.target.checked; applySettings(); saveState(); });
+    document.getElementById('toggleTranslit').addEventListener('change', (e) => { state.settings.showTranslit = e.target.checked; saveState(); if (currentView === 'study') renderCarousel(); });
+    document.getElementById('toggleMalay').addEventListener('change', (e) => { state.settings.showMalay = e.target.checked; saveState(); if (currentView === 'study') renderCarousel(); });
+    document.getElementById('toggleSfx').addEventListener('change', (e) => { state.settings.sfx = e.target.checked; saveState(); });
+    document.getElementById('rateSlider').addEventListener('input', (e) => { state.settings.rate = Number(e.target.value); applySettings(); saveState(); });
+    document.getElementById('testEnVoiceBtn').addEventListener('click', () => speakText('Welcome to NurLingo 3D bilingual flashcards!', 'en'));
+    document.getElementById('testArVoiceBtn').addEventListener('click', () => speakText('مَرْحَبًا بِكُمْ فِي تَطْبِيقِ تَعَلُّمِ اللُّغَةِ الْعَرَبِيَّةِ وَالْإِنْجِلِيزِيَّةِ', 'ar'));
+
+    // Downloads
+    document.getElementById('dlHtmlBtn').addEventListener('click', downloadSelfHtml);
+    document.getElementById('dlCsvBtn').addEventListener('click', downloadCsv);
+    document.getElementById('dlJsonBtn').addEventListener('click', downloadJson);
+    document.getElementById('dlReportBtn').addEventListener('click', downloadReport);
+    document.getElementById('printUnitBtn').addEventListener('click', printCurrentUnit);
+
+    // Global keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-backdrop.open').forEach((m) => m.classList.remove('open'));
+        return;
+      }
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+      if (currentView !== 'study' || !studyDeck.length) return;
+      if (e.key === 'ArrowRight') stepCard(1);
+      else if (e.key === 'ArrowLeft') stepCard(-1);
+      else if (e.key === ' ' || e.key === 'Enter') {
+        if (tag === 'button' && e.target.closest('.audio-row')) return;
+        e.preventDefault();
+        flipCurrentCard();
+      } else if (e.key.toLowerCase() === 'e') {
+        speakText(studyDeck[studyIndex].en, 'en');
+      } else if (e.key.toLowerCase() === 'a') {
+        speakText(studyDeck[studyIndex].ar, 'ar');
+      }
+    });
+  }
+
+  // Boot
+  applySettings();
+  updateXpBadge();
+  initSelectors();
+  initBg();
+  animateBg();
+  buildOrbitMenu();
+  renderHomeOverview();
+  rebuildStudyDeck();
+  wireEvents();
+})();
+</script>
+</body>
+</html>
+```
+
+---
+
+### 2. `package.json` (Capacitor 6)
+
+```json
+{
+  "name": "nurlingo-3d-flashcards",
+  "version": "1.0.0",
+  "description": "Aplikasi Flashcard 3D Dwi Bahasa Inggeris-Arab (8 Unit, 800 Kad Bergambar, Audio, Kuiz & Graf Donat)",
+  "main": "www/index.html",
+  "scripts": {
+    "cap:add:android": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "keywords": [
+    "flashcards",
+    "english",
+    "arabic",
+    "udl",
+    "html5",
+    "capacitor6",
+    "android"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/android": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}
+```
+
+---
+
+### 3. `capacitor.config.json`
+
+```json
+{
+  "appId": "com.nurlingo.flashcards",
+  "appName": "NurLingo 3D",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true
+  }
+}
+```
+
+---
+
+### 4. `.github/workflows/android-build.yml` (Java JDK 21 + Android SDK Platform 34 + Capacitor 6 + `--stacktrace`)
+
+> **Nota teknikal:** Templat asal Capacitor 6 menggunakan `targetSdkVersion = 34` dan Gradle 8.2. Memandangkan **Java JDK 21** memerlukan **Gradle 8.5+** untuk berjalan lancar tanpa ralat *class file major version 65*, workflow di bawah menaik taraf `gradle-wrapper.properties` ke **Gradle 8.7** secara automatik sebelum menjalankan `./gradlew assembleDebug --stacktrace`.
+
+```yaml
+name: Build Android APK (Capacitor 6 • JDK 21 • SDK 34)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK Platform 34
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'tools platform-tools platforms;android-34 build-tools;34.0.0'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Add or sync Capacitor 6 Android platform
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Ensure Gradle wrapper supports JDK 21 & SDK 34
+        run: |
+          sed -i 's/gradle-8\.[0-6].*\.zip/gradle-8.7-all.zip/g' android/gradle/wrapper/gradle-wrapper.properties
+          sed -i 's/compileSdkVersion = [0-9]*/compileSdkVersion = 34/g' android/variables.gradle || true
+          sed -i 's/targetSdkVersion = [0-9]*/targetSdkVersion = 34/g' android/variables.gradle || true
+
+      - name: Make gradlew executable
+        run: chmod +x android/gradlew
+
+      - name: Build Debug APK with --stacktrace
+        working-directory: android
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nurlingo-3d-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+```
+
+---
+
+### 5. `.github/workflows/pages.yml` (Deploy GitHub Pages Automatik)
+
+```yaml
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload www folder
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './www'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+```
+
+---
